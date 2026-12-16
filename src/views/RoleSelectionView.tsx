@@ -70,7 +70,7 @@ export const RoleSelectionView: React.FC<RoleSelectionViewProps> = ({
               {/* Luxury Brand Badge / Version Meta */}
               <div className="flex items-center gap-3 bg-white px-4 py-1.5 rounded-full shadow-sm mb-6">
                 <div className="w-5 h-5 flex items-center justify-center">
-                  <img alt="نشان باران" className="h-5 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1VcTaKW9_L221pfLYoqkWr6KYLmigsxY64kd4MyaG3-gl7XqeBwaymhOKOrpbuW2CFx3oyLDigL-ICy2HGRki9csJZhzcOsi0hKXuLB8-bQAJgCAKDEBFKHAAHV1HKiXqEXujTT1rXERX2hm0V2L7_IBg0iegtZCV0I8cqE5PGKdwx_qXWcMTP3WtXorRp1LHbEzoA9WzFhxp4Cai0N6TsuIupNNsngSKhAFdZWAm-S8t0IGDvTQZGdtu6chb0rInuetWxCPbvVyg" />
+                  <span className="material-symbols-outlined" style={{ fontSize: 16, color: 'var(--lab-brand)', lineHeight: 1 }}>apartment</span>
                 </div>
                 <span className="h-3 w-px bg-[#bdc9c7]"></span>
                 <span className="text-[13px] tracking-wider text-[#296862] font-bold">سامانه جامع XONE • SPATIAL CDE PLATFORM</span>
@@ -84,7 +84,15 @@ export const RoleSelectionView: React.FC<RoleSelectionViewProps> = ({
               {/* Main Portal Headings */}
               <div className="flex flex-col items-center gap-2">
                 <div className="h-10 mb-2 flex items-center justify-center">
-                  <img alt="گروه ساختمانی باران" className="h-10 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1ViBRyqOwrQLV8gpJhKNrk7bCWyNAJj8aDyxyq33RHT-bv6aBkQokN9ujtW7P5dypO0k-QFPEvGkqGeQagfMkuAYjgFb0XOWuMQnmgDbjNnHD0TAV3VVlKAy176ptizCw1js4EQWa0F5ZdlNi1x622IxqbLtewFLrZikpS1fmtNr6AcVJjHy_pqefFLAyUaBdFnEALBtVnERS0xeg9K9oEzw8wlM8TKfm6Wh9NqFT6bld0ov_n7MzasPfMlhhTU-c95U5i3UBk7WA" />
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+                  <span style={{ width: 38, height: 38, borderRadius: 12, background: 'var(--lab-brand)', color: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <span className="material-symbols-outlined" style={{ fontSize: 22 }}>apartment</span>
+                  </span>
+                  <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', lineHeight: 1.2 }}>
+                    <span style={{ fontWeight: 800, fontSize: 17, color: 'var(--lab-brand-strong)', letterSpacing: '.02em' }}>BARAN GROUP</span>
+                    <span style={{ fontSize: 12.5, color: 'var(--lab-muted)', fontWeight: 600 }}>گروه ساختمانی باران</span>
+                  </span>
+                </span>
                 </div>
                 <h1 className="text-[32px] leading-[40px] tracking-tight font-bold text-[#005652]">انتخاب محیط کاربری و نقش سازمانی</h1>
                 <p className="text-lg leading-7 text-[#3e4947] max-w-2xl mt-1">
@@ -93,7 +101,7 @@ export const RoleSelectionView: React.FC<RoleSelectionViewProps> = ({
               </div>
 
               {/* Architectural Technical Coordinate / Metric Indicator */}
-              <div className="mt-4 flex items-center gap-6 text-[#3e4947]/70 text-[13px] tracking-wide">
+              <div className="mt-4 flex items-center gap-6 text-[#3e4947] text-[13px] tracking-wide">
                 <span className="flex items-center gap-1">
                   <span className="material-symbols-outlined text-[16px] text-[#005652]">security</span>
                   پروتکل ایزولاسیون ISO 19650-2

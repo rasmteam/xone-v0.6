@@ -1,0 +1,80 @@
+# Xone V0.6 — Design Audit & Lab Redesign (Iteration 1)
+
+Lab only: `~/Xone-V0.6-design-lab` · branch `design-lab` · http://localhost:3001
+Main prototype (`~/Xone-V0.6`, branch `main`) is untouched.
+
+Brand locks: **Markazi Text** stays as the typeface; **Baran green** stays the primary color.
+
+## 1. Audit findings (baseline, before redesign)
+
+### Visual / UI
+- **KPI/card system is inconsistent.** KPI cards mix layouts, sizes, tints and icon treatments; 10–12px labels in Markazi Text are hard to read at dashboard scale (46 tiny text elements on the design dashboard, 19 on construction).
+- **Green is overused.** Green fills, borders, chips, icons and text appear everywhere, flattening hierarchy. Supporting cards and footer CTAs compete with primary actions.
+- **Weak page framing on the Design Manager dashboard.** No title/intro strip (Construction already had one), so the page starts abruptly with KPI cards.
+- **Nested containers & shadows.** Heavy reliance on cards inside cards and shadows despite light surfaces, reducing scannability.
+- **Presentation bar** (floating bottom bar) covered dashboard content in every viewport.
+- **Broken brand imagery.** 3 remote `lh3.googleusercontent.com` images failed (`ERR_BLOCKED_BY_ORB`): login banner, role-selection badge mark and center group logo.
+
+### Interaction / UX bugs
+- **Toast pile-up.** One shared 4s timer keyed to the latest toast; a fast demo flow (login → role → portfolio → dashboard) left **6 toasts stacked** over the dashboard for ~20 seconds, covering the left third of the screen.
+- Presentation bar defaulted to expanded, overlaying the bottom of every page.
+
+### Accessibility (axe-core, 1440px, WCAG 2 A/AA + best practice)
+| Screen | Contrast violations | Other notable |
+|---|---|---|
+| Login | 1 | missing `<h1>`/`<main>` landmarks, 10 region issues |
+| Role selection | 4 | heading order |
+| Portfolio / project select | 27 | select without accessible name, heading order |
+| Design dashboard | 10 | missing `<h1>`/landmark |
+| Construction dashboard | 39 | — |
+| CDE | 37 | scrollable region not focusable |
+| BIM | 30 | scrollable region not focusable |
+| Approvals | 5 | 4 unlabeled checkboxes, empty table header |
+| Permissions | 15 | unlabeled control + select |
+
+No horizontal overflow at 1440px on any audited screen.
+
+## 2. Redesign applied in the lab
+
+**Lead direction: Baran Warm** — forest teal (`#0F5A4F` family) + ivory/paper surfaces (`#F1EDE4` / `#FCFAF5`) + restrained bronze accent (`#8A6533`). Other green-only presets remain in the Design Lab panel for comparison: Baran Original, Baran Quiet, Baran Crisp.
+
+### Design system (`src/lab/redesign.css`, lab only)
+- Semantic component classes (`.xn-page`, `.xn-hero`, `.xn-kpi`, `.xn-panel`, `.xn-tag`, `.xn-btn`, `.xn-ms-*`, `.xn-toast`, …) built on theme CSS variables, so the Design Lab panel still switches themes, corner radius, shadow and density-locked Markazi font.
+- Typography scale raised for Markazi: 45px KPI numerals, 20–21px panel titles, 15–16px body titles, 13.5–14.5px metadata; tabular numerals for figures.
+- Contrast-tuned neutral scales for non-original themes; muted text darkened for WCAG AA.
+- Logical RTL properties, `dir="ltr"` isolation for signed numbers, project codes, dates and Latin identifiers.
+- Cards: 22px radius, hairline borders, soft layered shadow; consistent KPI anatomy (label + icon → value/ring + delta → footer).
+
+### Dashboards (both rewritten on the lab branch)
+- **Design Manager dashboard**: new hero strip with project context; unified 5-card KPI row; restyled approvals table (tabs, format badges, SLA tags, primary CTA); restyled clash coordination chart; cleaner 8-step milestone timeline; consistent 3 support cards (IPC, MoM, CDE uploads).
+- **Construction Manager dashboard**: new hero with week/phase chip, live update indicator and primary CTA; unified KPI row (WBS, financial, change orders, SLA); refined S-curve panel with phases and labels (SVG uses Markazi); BIM/clash panel with stat tiles, histogram and callout; 7-step milestone stepper; consistent 3 support cards.
+- All original interactions preserved: navigation, document dossier, Excel IPC modal, clash filter presets, CDE folder deep links, toast triggers.
+
+### Cross-cutting lab fixes
+- **Toasts**: per-toast 3.6s timers, capped at 2 visible, compact restyle, moved above the Design Lab pill.
+- **Broken images removed**: login banner now uses a CSS pattern + watermark; role-selection logos replaced with an inline brand lockup (0 failed requests).
+- **Presentation bar**: minimized by default to a small pill; expanded-state hover/menu contrast improved.
+- **Design Lab defaults**: Baran Warm is the lead/default preset; storage key bumped to `v2`; typography lock "Markazi Text · brand locked".
+
+## 3. Verification (after redesign, Baran Warm, 1440px)
+
+- TypeScript (`npm run lint`) and production build pass.
+- Failed network requests: **0**.
+- Axe violations:
+  - Design dashboard: **0** (was 10 contrast + structural)
+  - Construction dashboard: **0** (was 39 contrast)
+  - CDE contrast **37 → 0**; BIM **30 → 2**; Portfolio **27 → 0**; Permissions **15 → 0**; Approvals **5 → 0**; Role selection **4 → 3**
+- Tiny text (<11px): Design dashboard **46 → 9**, Construction **19 → 9**.
+- No horizontal overflow on any audited screen.
+
+### Remaining for next pass (secondary pages)
+- Role selection: 3 contrast items in header meta; heading-order.
+- BIM: 2 contrast items in conflict severity badges; keyboard-focusable scrollable panels (also CDE).
+- Approvals: unlabeled table checkboxes; empty table header.
+- Portfolio/Permissions: accessible names for select controls; heading order.
+- Add page `<h1>` landmarks on non-dashboard views.
+
+## 4. How to preview
+- Lab redesign (Baran Warm default): http://localhost:3001
+- Baseline prototype (untouched): http://localhost:3000
+- Design Lab panel (bottom-left) switches: theme, card corners, card shadow.

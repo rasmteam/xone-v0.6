@@ -64,12 +64,9 @@ export const LoginView: React.FC<LoginViewProps> = ({
       <div className="relative z-10 w-full max-w-xl mx-auto rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden">
         {/* Architectural Brand Banner */}
         <div className="relative h-44 w-full overflow-hidden bg-[#005652]">
-          <img
-            alt="پروژه برج آلفا هلدینگ باران"
-            className="w-full h-full object-cover object-center opacity-40 mix-blend-luminosity transform hover:scale-105 transition-transform duration-700"
-            src="https://lh3.googleusercontent.com/aida/AEtjO1VyZJ-wYwM0jMpUbUAJeD_K1hbzIhcCcErzzS-LSRFMxISnKkGhzpf-5YpNvgPAkitq62gBfXoS2F_mHjHfUjBjDhQ4KOHafIfm4FXHDqUam_cyo51VgI6VE49YaZbkuCqKV4hD58p_cO7oZsmcahPLH34h3QeqBQauhTxNWxdI36AHXf983bVXbFe41KQieZN5aEkFRO1TxcI78BMtHqRAe7G5UsmnONmI_XkWxP6T1i0reCoGxiTfwyM"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#005652] via-[#005652]/75 to-transparent"></div>
+          <div className="absolute inset-0 xn-banner-pattern" />
+          <span className="material-symbols-outlined absolute -bottom-8 left-6 text-white/10 pointer-events-none" style={{ fontSize: 190, lineHeight: 1 }}>apartment</span>
+<div className="absolute inset-0 bg-gradient-to-t from-[#005652] via-[#005652]/70 to-[#005652]/30"></div>
 
           <div className="absolute inset-0 p-5 flex flex-col justify-between">
             <div className="flex items-center justify-between">

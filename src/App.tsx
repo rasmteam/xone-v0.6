@@ -70,7 +70,7 @@ export default function App() {
 
   // Quick prototype guide toggle
   const [showDemoTour, setShowDemoTour] = useState(false);
-  const [isBarMinimized, setIsBarMinimized] = useState(false);
+  const [isBarMinimized, setIsBarMinimized] = useState(true);
 
   const pendingApprovalsCount = APPROVAL_ITEMS.filter(
     (item) => item.status === 'pending'
@@ -297,7 +297,7 @@ export default function App() {
       {isBarMinimized ? (
         <button
           onClick={() => setIsBarMinimized(false)}
-          className="fixed bottom-3 right-20 z-40 bg-[#0d1825]/95 hover:bg-[#0d1825] border border-[#00f2fe]/40 rounded-full px-3 py-1.5 shadow-xl text-xs text-[#00f2fe] flex items-center gap-1.5 transition-all cursor-pointer backdrop-blur-md"
+          className="fixed bottom-3 right-20 z-40 bg-[#0d1825]/95 hover:bg-[#0d1825] border border-[#00f2fe]/40 rounded-full px-3 py-1.5 shadow-xl text-[13px] text-[#00f2fe] flex items-center gap-1.5 transition-all cursor-pointer backdrop-blur-md"
           title="باز کردن نوار ناوبری ارائه‌پذیر"
         >
           <span className="material-symbols-outlined text-[15px] animate-pulse">auto_awesome</span>
@@ -315,7 +315,7 @@ export default function App() {
             className={`px-2.5 py-1 text-xs rounded-lg transition-all font-medium ${
               currentTab === 'dashboard'
                 ? 'bg-[#00f2fe] text-[#0a111a] font-bold shadow-sm'
-                : 'text-slate-400 hover:text-white hover:bg-white/5'
+                : 'text-white/70 hover:text-white hover:bg-white/10'
             }`}
             title="صفحه اصلی و داشبورد اجرایی"
           >
@@ -327,7 +327,7 @@ export default function App() {
             className={`px-2.5 py-1 text-xs rounded-lg transition-all font-medium ${
               currentTab === 'constructionDashboard'
                 ? 'bg-[#00f2fe] text-[#0a111a] font-bold shadow-sm'
-                : 'text-slate-400 hover:text-white hover:bg-white/5'
+                : 'text-white/70 hover:text-white hover:bg-white/10'
             }`}
             title="پیشخوان مدیر ساخت و هماهنگی کارگاه"
           >
@@ -339,7 +339,7 @@ export default function App() {
             className={`px-2.5 py-1 text-xs rounded-lg transition-all font-medium ${
               currentTab === 'cde'
                 ? 'bg-[#00f2fe] text-[#0a111a] font-bold shadow-sm'
-                : 'text-slate-400 hover:text-white hover:bg-white/5'
+                : 'text-white/70 hover:text-white hover:bg-white/10'
             }`}
             title="مخزن فایل‌های CDE و ساختار ISO 19650"
           >
@@ -351,7 +351,7 @@ export default function App() {
             className={`px-2.5 py-1 text-xs rounded-lg transition-all font-medium ${
               currentTab === 'bim'
                 ? 'bg-[#00f2fe] text-[#0a111a] font-bold shadow-sm'
-                : 'text-slate-400 hover:text-white hover:bg-white/5'
+                : 'text-white/70 hover:text-white hover:bg-white/10'
             }`}
             title="هماهنگی BIM و کلش‌گیری سه‌بعدی"
           >
@@ -363,7 +363,7 @@ export default function App() {
             className={`px-2.5 py-1 text-xs rounded-lg transition-all font-medium relative ${
               currentTab === 'approvals'
                 ? 'bg-[#00f2fe] text-[#0a111a] font-bold shadow-sm'
-                : 'text-slate-400 hover:text-white hover:bg-white/5'
+                : 'text-white/70 hover:text-white hover:bg-white/10'
             }`}
             title="کارتابل تاییدات و گردش کار ISO"
           >
@@ -380,7 +380,7 @@ export default function App() {
             className={`px-2.5 py-1 text-xs rounded-lg transition-all font-medium ${
               currentTab === 'permissions'
                 ? 'bg-[#00f2fe] text-[#0a111a] font-bold shadow-sm'
-                : 'text-slate-400 hover:text-white hover:bg-white/5'
+                : 'text-white/70 hover:text-white hover:bg-white/10'
             }`}
             title="حاکمیت پوشه‌ها و دسترسی نقش‌ها"
           >
@@ -392,7 +392,7 @@ export default function App() {
             className={`px-2.5 py-1 text-xs rounded-lg transition-all font-medium ${
               currentTab === 'portfolio'
                 ? 'bg-[#00f2fe] text-[#0a111a] font-bold shadow-sm'
-                : 'text-slate-400 hover:text-white hover:bg-white/5'
+                : 'text-white/70 hover:text-white hover:bg-white/10'
             }`}
             title="پرتال جامع چندپروژه‌ای باران"
           >
@@ -401,7 +401,7 @@ export default function App() {
 
           <button
             onClick={() => navigate('login')}
-            className="px-2 py-1 text-xs rounded-lg text-slate-400 hover:text-amber-400 hover:bg-amber-400/10 transition-all font-medium"
+            className="px-2 py-1 text-xs rounded-lg text-white/70 hover:text-amber-300 hover:bg-amber-400/10 transition-all font-medium"
             title="مشاهده صفحه ورود پرسنلی"
           >
             ۸. صفحه ورود
@@ -411,7 +411,7 @@ export default function App() {
 
           <button
             onClick={() => setIsUploadOpen(true)}
-            className="px-2 py-1 text-xs rounded-lg bg-teal-500/20 text-teal-300 hover:bg-teal-500/30 transition-all flex items-center gap-1 font-medium"
+            className="px-2 py-1 text-xs rounded-lg bg-white/10 text-white hover:bg-white/20 transition-all flex items-center gap-1 font-medium"
             title="تست ویزارد ۲ مرحله‌ای بارگذاری مدارک"
           >
             <span className="material-symbols-outlined text-[14px]">cloud_upload</span>
@@ -420,7 +420,7 @@ export default function App() {
 
           <button
             onClick={() => handleOpenDocumentDossier('doc-01')}
-            className="px-2 py-1 text-xs rounded-lg bg-sky-500/20 text-sky-300 hover:bg-sky-500/30 transition-all flex items-center gap-1 font-medium"
+            className="px-2 py-1 text-xs rounded-lg bg-white/10 text-white hover:bg-white/20 transition-all flex items-center gap-1 font-medium"
             title="مشاهده شناسنامه و پرونده فنی Revit"
           >
             <span className="material-symbols-outlined text-[14px]">description</span>
@@ -429,7 +429,7 @@ export default function App() {
 
           <button
             onClick={() => handleOpenExcelIpc()}
-            className="px-2 py-1 text-xs rounded-lg bg-emerald-600/30 text-emerald-300 hover:bg-emerald-600/40 border border-emerald-500/30 transition-all flex items-center gap-1 font-medium"
+            className="px-2 py-1 text-xs rounded-lg bg-white/10 text-white hover:bg-white/20 border border-white/15 transition-all flex items-center gap-1 font-medium"
             title="مشاهده قالب اکسل صورت وضعیت مالی (Interim Payment Certificate)"
           >
             <span className="material-symbols-outlined text-[14px]">table_chart</span>
@@ -438,7 +438,7 @@ export default function App() {
 
           <button
             onClick={() => setShowDemoTour((v) => !v)}
-            className="px-1.5 py-1 text-xs rounded-lg text-slate-400 hover:text-white transition-all"
+            className="px-1.5 py-1 text-xs rounded-lg text-white/70 hover:text-white transition-all"
             title="راهنمای پروتوتایپ"
           >
             <span className="material-symbols-outlined text-[16px]">info</span>
@@ -446,7 +446,7 @@ export default function App() {
 
           <button
             onClick={() => setIsBarMinimized(true)}
-            className="px-1.5 py-1 text-xs rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-all"
+            className="px-1.5 py-1 text-xs rounded-lg text-white/70 hover:text-white hover:bg-white/10 transition-all"
             title="کوچک‌کردن نوار"
           >
             <span className="material-symbols-outlined text-[16px]">close</span>
