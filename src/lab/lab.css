@@ -455,7 +455,6 @@ html[data-lab-theme]:not([data-lab-theme="original"]) [class~="bg-emerald-50/90"
 html[data-lab-theme]:not([data-lab-theme="original"]) [class~="bg-emerald-500"] { background-color: var(--lab-success-500) !important; }
 html[data-lab-theme]:not([data-lab-theme="original"]) [class~="bg-emerald-500/20"] { background-color: color-mix(in oklab, var(--lab-success-500) 20%, transparent) !important; }
 html[data-lab-theme]:not([data-lab-theme="original"]) [class~="bg-emerald-600"] { background-color: var(--lab-success-600) !important; }
-html[data-lab-theme]:not([data-lab-theme="original"]) [class~="bg-emerald-600/30"] { background-color: color-mix(in oklab, var(--lab-success-600) 30%, transparent) !important; }
 html[data-lab-theme]:not([data-lab-theme="original"]) [class~="bg-emerald-600/90"] { background-color: color-mix(in oklab, var(--lab-success-600) 90%, transparent) !important; }
 html[data-lab-theme]:not([data-lab-theme="original"]) [class~="bg-emerald-700"] { background-color: var(--lab-success-700) !important; }
 html[data-lab-theme]:not([data-lab-theme="original"]) [class~="bg-rose-100"] { background-color: var(--lab-danger-100) !important; }
@@ -514,7 +513,6 @@ html[data-lab-theme]:not([data-lab-theme="original"]) [class~="border-emerald-20
 html[data-lab-theme]:not([data-lab-theme="original"]) [class~="border-emerald-300"] { border-color: var(--lab-success-300) !important; }
 html[data-lab-theme]:not([data-lab-theme="original"]) [class~="border-emerald-400"] { border-color: var(--lab-success-400) !important; }
 html[data-lab-theme]:not([data-lab-theme="original"]) [class~="border-emerald-500"] { border-color: var(--lab-success-500) !important; }
-html[data-lab-theme]:not([data-lab-theme="original"]) [class~="border-emerald-500/30"] { border-color: color-mix(in oklab, var(--lab-success-500) 30%, transparent) !important; }
 html[data-lab-theme]:not([data-lab-theme="original"]) [class~="border-emerald-500/40"] { border-color: color-mix(in oklab, var(--lab-success-500) 40%, transparent) !important; }
 html[data-lab-theme]:not([data-lab-theme="original"]) [class~="border-rose-100"] { border-color: var(--lab-danger-100) !important; }
 html[data-lab-theme]:not([data-lab-theme="original"]) [class~="border-rose-200"] { border-color: var(--lab-danger-200) !important; }
@@ -545,7 +543,6 @@ html[data-lab-theme]:not([data-lab-theme="original"]) [class~="hover:bg-amber-40
 html[data-lab-theme]:not([data-lab-theme="original"]) [class~="hover:bg-amber-400/10"]:hover { background-color: color-mix(in oklab, var(--lab-accent-400) 10%, transparent) !important; }
 html[data-lab-theme]:not([data-lab-theme="original"]) [class~="hover:bg-emerald-100"]:hover { background-color: var(--lab-success-100) !important; }
 html[data-lab-theme]:not([data-lab-theme="original"]) [class~="hover:bg-emerald-50"]:hover { background-color: var(--lab-success-50) !important; }
-html[data-lab-theme]:not([data-lab-theme="original"]) [class~="hover:bg-emerald-600/40"]:hover { background-color: color-mix(in oklab, var(--lab-success-600) 40%, transparent) !important; }
 html[data-lab-theme]:not([data-lab-theme="original"]) [class~="hover:bg-rose-50"]:hover { background-color: var(--lab-danger-50) !important; }
 html[data-lab-theme]:not([data-lab-theme="original"]) [class~="hover:bg-rose-600"]:hover { background-color: var(--lab-danger-600) !important; }
 html[data-lab-theme]:not([data-lab-theme="original"]) [class~="hover:bg-rose-700"]:hover { background-color: var(--lab-danger-700) !important; }
@@ -561,11 +558,10 @@ html[data-lab-theme]:not([data-lab-theme="original"]) [class~="hover:bg-teal-50"
 html[data-lab-theme]:not([data-lab-theme="original"]) [class~="hover:bg-teal-50/20"]:hover { background-color: color-mix(in oklab, var(--lab-teal-50) 20%, transparent) !important; }
 html[data-lab-theme]:not([data-lab-theme="original"]) [class~="hover:bg-teal-50/30"]:hover { background-color: color-mix(in oklab, var(--lab-teal-50) 30%, transparent) !important; }
 html[data-lab-theme]:not([data-lab-theme="original"]) [class~="hover:bg-teal-50/60"]:hover { background-color: color-mix(in oklab, var(--lab-teal-50) 60%, transparent) !important; }
-html[data-lab-theme]:not([data-lab-theme="original"]) [class~="hover:bg-teal-500/30"]:hover { background-color: color-mix(in oklab, var(--lab-teal-500) 30%, transparent) !important; }
 html[data-lab-theme]:not([data-lab-theme="original"]) [class~="hover:border-amber-300"]:hover { border-color: var(--lab-accent-300) !important; }
 html[data-lab-theme]:not([data-lab-theme="original"]) [class~="hover:border-slate-200"]:hover { border-color: var(--lab-slate-200) !important; }
 html[data-lab-theme]:not([data-lab-theme="original"]) [class~="hover:border-slate-300"]:hover { border-color: var(--lab-slate-300) !important; }
-html[data-lab-theme]:not([data-lab-theme="original"]) [class~="hover:text-amber-400"]:hover { color: var(--lab-accent-400) !important; }
+html[data-lab-theme]:not([data-lab-theme="original"]) [class~="hover:text-amber-300"]:hover { color: var(--lab-accent-300) !important; }
 html[data-lab-theme]:not([data-lab-theme="original"]) [class~="hover:text-rose-700"]:hover { color: var(--lab-danger-700) !important; }
 html[data-lab-theme]:not([data-lab-theme="original"]) [class~="hover:text-slate-600"]:hover { color: var(--lab-slate-600) !important; }
 html[data-lab-theme]:not([data-lab-theme="original"]) [class~="hover:text-slate-700"]:hover { color: var(--lab-slate-700) !important; }

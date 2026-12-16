@@ -1,0 +1,68 @@
+# Xone V0.6 — Design Lab Handoff Notes (`design-lab` worktree)
+
+You are in **`/Users/farazyavari/Xone-V0.6-design-lab`**, a git worktree on branch **`design-lab`** of the Xone V0.6 repo. This is the **lab-only testing environment** for UI/UX redesign experiments. The baseline prototype lives at `/Users/farazyavari/Xone-V0.6` on branch `main` and must stay clean of lab-only styling unless the user approves porting a direction.
+
+## Run & verify
+```bash
+cd ~/Xone-V0.6-design-lab
+npm run dev      # http://localhost:3001 (package.json dev script is set to 3001)
+npm run lint     # tsc --noEmit
+npm run build    # vite build
+```
+Main baseline runs on port 3000 (its README port text is stale; `package.json` uses 3000). Dependencies are installed in both worktrees.
+
+Demo flow: login submit (any values) → role selection (`ورود به پیشخوان`) → portfolio → click **«ورود به پیشخوان پروژه جاری»** on **باران کیش (پروژه پرچم‌دار)** → dashboard. (If you click a different project's entry, the dashboard hero will show that project instead.)
+
+## Brand locks (non-negotiable unless user changes them)
+- **Markazi Text stays** — no Vazirmatn/sans switch, no font toggle in the lab panel.
+- **Baran green stays primary** — never swap for blue/navy. Supporting neutrals/accents (ivory/paper, bronze, cool gray, mint) can vary.
+- Persian RTL UI, Persian numerals, bidi isolation for Latin codes/signed numbers.
+
+## Lab architecture
+- `src/lab/LabToolbar.tsx` — floating Design Lab panel (bottom-left) rendered outside `#root`. Controls: theme, card corners (default/sharp/soft), card shadow (flat/default/elevated). Persists to `localStorage` key `xone-design-lab:prefs:v2`. Default/lead theme = **Baran Warm**.
+- `src/lab/lab.css` — **generated** theme-token override stylesheet (maps existing Tailwind utility classes & inline SVG colors to `--lab-*` variables). Do not hand-edit; edit `scripts/gen-lab-css.py` and run:
+  ```bash
+  python3 scripts/gen-lab-css.py
+  ```
+  It scans `src/**/*.tsx` + `index.html` for color tokens and regenerates `src/lab/lab.css` (also contains the toolbar CSS). Theme variables and contrast-tuned neutral scales are defined in the `THEMES` dict in that script. Palette overrides only apply to non-`original` themes.
+- `src/lab/redesign.css` — semantic design system for the redesigned dashboards: `.xn-page`, `.xn-hero`, `.xn-kpi*`, `.xn-panel*`, `.xn-tag`, `.xn-btn`, `.xn-ms-*` (milestones), `.xn-toast*`, etc. Uses `--xn-*` tokens derived from `--lab-*` theme vars and participates in the radius/shadow lab controls.
+- `src/main.tsx` — imports `index.css`, `lab.css`, `redesign.css`; calls `initLab()` and mounts `<LabToolbar />` in `#lab-root`.
+
+## Theme presets (all Baran-green primary)
+- `warm` — **lead direction**: forest teal `#0F5A4F` + ivory `#F1EDE4` / paper `#FCFAF5` + bronze `#8A6533`.
+- `original` — baseline teal `#00716B` on `#E3E8EF` (comparison).
+- `quiet` — muted deep teal on cool neutrals.
+- `crisp` — brighter Baran green + mint tints + terracotta.
+
+## What has been redesigned (iteration 1)
+- `src/views/DashboardView.tsx` and `src/views/ConstructionDashboardView.tsx` were rewritten on the lab branch using `.xn-*` semantic classes: hero strips with project context, unified 5-card KPI rows, approvals table/tabs, clash chart, S-curve + phases, BIM/clash panel, milestone steppers, 3 support cards. All original interactions/props/toast triggers are preserved.
+- `src/components/Toast.tsx` — fixed pile-up bug: per-toast 3.6s timers, capped to 2 visible, compact `.xn-toast*` styling above the lab pill.
+- `src/views/LoginView.tsx` & `src/views/RoleSelectionView.tsx` — removed failed `lh3.googleusercontent.com` images; replaced with CSS banner pattern/watermark and inline brand lockup.
+- `src/App.tsx` — presentation bar (`نسخه آزمایشی CDE`) now minimized by default, expanded-state contrast improved.
+- `src/views/DashboardView.tsx` also has bidi-isolated signed numbers; tabs no longer misuse `role="tablist"`.
+
+## Data status (same on both branches)
+- Real Baran Kish data has **not** been provided yet; app uses `src/data/mockData.ts`.
+- Baran Kish = `PROJECTS[0]`, id `baran-kish`, code `PRJ-KISH` (560 units, 13 floors, 140k m², 35% progress, 2,850B toman budget, LOD 350, 14 clashes, 284 docs).
+- Dashboard numbers/text are still the prototype's hard-coded content (now structured in small arrays at top of each dashboard file + JSX). When real Kish data arrives, mirror it into the lab as well so redesign tests use real content. Content accuracy > code architecture for this pitch deck.
+
+## Verification / audit state
+See `DESIGN-AUDIT.md` for full audit + results. Summary:
+- `npm run lint` + `npm run build` pass; 0 failed network requests; no horizontal overflow at 1440px.
+- Axe (WCAG 2 A/AA + best-practice) on Baran Warm: **Design dashboard 0 violations; Construction dashboard 0 violations** (were 10 and 39 contrast failures before).
+- CDE 37→0 contrast failures, BIM 30→2, Portfolio 27→0, Permissions 15→0, Approvals 5→0, Role selection 4→3.
+- Tiny text (<11px): Design dashboard 46→9, Construction 19→9.
+- Audit tooling used Playwright (`playwright-core` + system Chrome) + `axe-core` from a temp folder; `designkit` is also on PATH (`designkit audit <url> --json`, `designkit shoot`). You may need to recreate Playwright scripts for interactive flow audits.
+
+## Remaining next-pass items (secondary pages, not dashboards)
+- Role selection: 3 contrast items in header/meta row; heading-order.
+- BIM: 2 contrast items in conflict severity badges; keyboard-focusable scrollable panels (also CDE).
+- Approvals: unlabeled table checkboxes; empty table header.
+- Portfolio / Permissions: accessible names for select controls; heading order.
+- Add `<h1>`/landmark on non-dashboard views.
+
+## Gotchas
+- `lab.css` is generated from token scanning: if you add new Tailwind palette/hex classes to TSX, rerun `scripts/gen-lab-css.py`. If you remove classes, their override rules drop out (fine).
+- `.xn-*` classes in `redesign.css` rely on `--lab-*` vars defined at `:root` and overridden by `html[data-lab-theme="..."]`; new tokens must be added to all theme blocks via the generator.
+- Do not connect this project to Open Design / Hermes (explicitly dropped by user).
+- Keep dev servers in background; stop with SIGTERM on the Vite listener if needed (main 3000 / lab 3001).
