@@ -9,9 +9,10 @@ import {
 } from '../data/kishSchedule';
 
 /**
- * Real Baran Kish design schedule (phases + main work packages), transcribed from:
+ * Real Baran Kish design schedule (phases + main work packages).
+ * Dates from the schedule PDF; completion percentages from the approved MPP:
  * assets/بزنامه زمان بندی طراحی پروژه/Baran Kish V0.1 14040917-1750 - A3.pdf
- * Bars are positioned by real Jalali dates relative to 1404/06/01 → 1405/12/29.
+ * assets/بزنامه زمان بندی طراحی پروژه/Baran Kish V0.1 14040917-1750-مصوب.mpp
  */
 export const ScheduleGantt: React.FC = () => {
   const total = KISH_SCHEDULE_SPAN_DAYS;
@@ -39,6 +40,7 @@ export const ScheduleGantt: React.FC = () => {
           const left = (start / total) * 100;
           const width = Math.max(((end - start) / total) * 100, 1.4);
           const isPhase = row.kind === 'phase';
+          const progress = Math.max(0, Math.min(100, row.percentComplete));
 
           return (
             <div key={row.id} className={`xn-gantt-row${isPhase ? ' is-phase' : ''}`}>
@@ -50,6 +52,8 @@ export const ScheduleGantt: React.FC = () => {
                   <span>وزن {faDigits(row.weightPct)}٪</span>
                   <span>•</span>
                   <span className="xn-ltr">{faDigits(row.start)} تا {faDigits(row.end)}</span>
+                  <span>•</span>
+                  <span className="xn-gantt-pct">پیشرفت {faDigits(progress)}٪</span>
                 </span>
               </div>
               <div className="xn-gantt-track" dir="ltr">
@@ -63,8 +67,10 @@ export const ScheduleGantt: React.FC = () => {
                 <span
                   className={`xn-gantt-bar${isPhase ? ' is-phase' : ''}`}
                   style={{ left: `${left}%`, width: `${width}%` }}
-                  title={`${row.title}: ${faDigits(row.start)} تا ${faDigits(row.end)}`}
-                />
+                  title={`${row.title}: ${faDigits(row.start)} تا ${faDigits(row.end)} • پیشرفت ${faDigits(progress)}٪`}
+                >
+                  <span className="xn-gantt-bar-progress" style={{ width: `${progress}%` }} />
+                </span>
               </div>
             </div>
           );

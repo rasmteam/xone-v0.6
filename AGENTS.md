@@ -46,7 +46,9 @@ Demo flow: login submit (any values) → role selection (`ورود به پیشخ
   - `assets/بزنامه زمان بندی طراحی پروژه/Baran Kish V0.1 14040917-1750 - A3.pdf`
   - `assets/بزنامه زمان بندی طراحی پروژه/Baran Kish V0.1 14040917-1750-مصوب.mpp`
   - `assets/مایلستون‌های پروژه/مایلستون‌های پروژه باران کیش یک.pdf`
-  Structured data lives in `src/data/kishSchedule.ts` (566 days, 1404/06/01 → 1405/12/29, Rev 0.1, prepared 1404/09/17; 49 tasks; 2 contract phases; 9 milestones; schedule note). Helpers: `faDigits`, `kishDayOffset`, `KISH_SCHEDULE_SPAN_DAYS`.
+  Structured data lives in `src/data/kishSchedule.ts` (566 days, 1404/06/01 → 1405/12/29, Rev 0.1, prepared 1404/09/17; 49 tasks; 2 contract phases; 9 milestones; schedule note; **percent-complete values from the approved MPP**). Helpers: `faDigits`, `kishDayOffset`, `KISH_SCHEDULE_SPAN_DAYS`.
+- Real approved-MPP progress now shown in UI: overall **30%**, Phase 1 **38%**, Phase 2 **6%**, **2 of 9 milestones completed** (`1.1` start and `1.2.1.5` Phase-1 design approval = 100%; rest 0%). Phase 2 task progress from MPP: interior architecture 0%, landscape 50%, energy booklet 50%; Phase 1 services 100%, architecture Phase 2 1%, structure 2%, electrical 2%, mechanical 2%.
+- **Parsing `.mpp` (approved source):** installed `openjdk` via Homebrew (`/opt/homebrew/opt/openjdk/libexec/openjdk.jdk/Contents/Home`) and Python package `mpxj` + `JPype1`. Latest `mpxj` Java classes are under `org.mpxj.*` (not `net.sf.mpxj.*`). Use a venv, set `JAVA_HOME`, start JPype with jars from `mpxj.mpxj_dir`, then `jpype.JClass('org.mpxj.reader.UniversalProjectReader')().read(path)`; iterate `project.getTasks()` (`getID`, `getName`, `getWBS`, `getOutlineLevel`, `getStart`, `getFinish`, `getDuration`, `getPercentageComplete`, `getSummary`, `getMilestone`).
 - Where the real timing data is used:
   - `DashboardView`: KPI 2 (program duration/weights) + milestones panel (`ScheduleMilestones`).
   - `ConstructionDashboardView`: hero chips, KPI 2 (Phase 2 contract), `ScheduleGantt` panel (phases + main work packages), milestones panel (`ScheduleMilestones`).

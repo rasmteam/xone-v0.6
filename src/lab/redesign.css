@@ -403,6 +403,11 @@ html[data-lab-shadow="elevated"] {
   border: 1px solid color-mix(in oklab, var(--lab-brand) 16%, transparent);
   box-shadow: 0 0 0 4px var(--xn-card);
 }
+.xn-ms-dot.is-done {
+  background: var(--lab-brand); color: #fff;
+  box-shadow: 0 0 0 4px var(--xn-card), 0 8px 16px -10px color-mix(in oklab, var(--lab-brand) 70%, transparent);
+}
+.xn-ms.is-done .xn-ms-date { color: var(--lab-brand); }
 .xn-ms-dot.is-start {
   background: var(--lab-brand); color: #fff;
   box-shadow: 0 0 0 4px var(--xn-card), 0 8px 16px -10px color-mix(in oklab, var(--lab-brand) 70%, transparent);
@@ -591,13 +596,22 @@ html[data-lab-shadow="elevated"] {
 }
 .xn-gantt-bar {
   position: absolute; top: 50%; transform: translateY(-50%);
-  height: 10px; min-width: 6px; border-radius: 5px;
-  background: color-mix(in oklab, var(--lab-brand) 68%, var(--xn-card));
+  height: 10px; min-width: 6px; border-radius: 5px; overflow: hidden;
+  background: color-mix(in oklab, var(--lab-brand) 22%, var(--xn-card));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--lab-brand) 14%, transparent);
 }
 .xn-gantt-bar.is-phase {
-  height: 15px; border-radius: 7px; background: var(--lab-brand);
-  box-shadow: 0 6px 14px -8px color-mix(in oklab, var(--lab-brand) 75%, transparent);
+  height: 15px; border-radius: 7px;
+  background: color-mix(in oklab, var(--lab-brand) 26%, var(--xn-card));
 }
+.xn-gantt-bar-progress {
+  position: absolute; top: 0; bottom: 0; left: 0; display: block;
+  border-radius: inherit;
+  background: color-mix(in oklab, var(--lab-brand) 78%, var(--xn-card));
+}
+.xn-gantt-bar.is-phase .xn-gantt-bar-progress { background: var(--lab-brand); }
+.xn-gantt-pct { font-weight: 700; color: var(--lab-brand-soft-text); }
+.xn-gantt-row.is-phase .xn-gantt-pct { color: var(--lab-brand); }
 .xn-gantt-key { width: 14px; height: 8px; border-radius: 4px; display: inline-block; }
 .xn-gantt-key.is-phase { background: var(--lab-brand); height: 10px; }
 .xn-gantt-key.is-package { background: color-mix(in oklab, var(--lab-brand) 68%, var(--xn-card)); }

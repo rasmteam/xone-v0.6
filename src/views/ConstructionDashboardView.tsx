@@ -2,7 +2,7 @@ import React from 'react';
 import { Project, NavigationTab } from '../types';
 import { ScheduleGantt } from '../components/ScheduleGantt';
 import { ScheduleMilestones } from '../components/ScheduleMilestones';
-import { KISH_SCHEDULE, faDigits } from '../data/kishSchedule';
+import { KISH_SCHEDULE, KISH_MILESTONES, faDigits } from '../data/kishSchedule';
 
 interface ConstructionDashboardViewProps {
   currentProject: Project;
@@ -30,6 +30,9 @@ export const ConstructionDashboardView: React.FC<ConstructionDashboardViewProps>
   onTriggerToast,
   onNavigateToCdeFolder
 }) => {
+  const completedMilestones = KISH_MILESTONES.filter((m) => m.percentComplete >= 100).length;
+  const [phase1, phase2] = KISH_SCHEDULE.phases;
+
   return (
     <div className="xn-page" dir="rtl">
       {/* HERO / SUB-BAR */}
@@ -96,14 +99,18 @@ export const ConstructionDashboardView: React.FC<ConstructionDashboardViewProps>
           </div>
           <div className="xn-kpi-mid">
             <div className="xn-kpi-main">
-              <span className="xn-kpi-value is-brand">۱۴۵</span>
-              <span className="xn-kpi-caption">روز • وزن ۲۶.۱۲٪ از برنامه</span>
+              <span className="xn-kpi-value is-brand">{faDigits(phase2.durationDays)}</span>
+              <span className="xn-kpi-caption">روز • وزن {faDigits(phase2.weightPct)}٪ از برنامه</span>
+              <span className="xn-tag xn-tag-positive">
+                <span className="material-symbols-outlined">trending_up</span>
+                پیشرفت مصوب فاز ۲: {faDigits(phase2.percentComplete)}٪
+              </span>
             </div>
-            <div className="xn-ring" style={{ '--p': '26.12%' } as React.CSSProperties} />
+            <div className="xn-ring" style={{ '--p': `${phase2.percentComplete}%` } as React.CSSProperties} />
           </div>
           <div className="xn-kpi-foot">
             <span>بازه فاز ۲</span>
-            <span className="is-strong">۱۴۰۵/۰۸/۰۴ تا ۱۴۰۵/۱۲/۲۹</span>
+            <span className="is-strong">{faDigits(phase2.start)} تا {faDigits(phase2.end)}</span>
           </div>
         </article>
 
@@ -185,6 +192,7 @@ export const ConstructionDashboardView: React.FC<ConstructionDashboardViewProps>
             </div>
             <div className="xn-panel-actions">
               <span className="xn-chip xn-chip-brand">{faDigits(KISH_SCHEDULE.durationDays)} روز</span>
+              <span className="xn-chip xn-chip-positive">پیشرفت کل: {faDigits(KISH_SCHEDULE.percentComplete)}٪</span>
               <span className="xn-chip xn-chip-neutral">{KISH_SCHEDULE.revision}</span>
             </div>
           </div>
@@ -200,7 +208,7 @@ export const ConstructionDashboardView: React.FC<ConstructionDashboardViewProps>
           </div>
           <div className="xn-panel-foot">
             <span>بازه برنامه: {faDigits(KISH_SCHEDULE.startDate)} تا {faDigits(KISH_SCHEDULE.endDate)}</span>
-            <span style={{ fontSize: 12.5 }}>تاریخ تهیه: {faDigits(KISH_SCHEDULE.preparedDate)} • {KISH_SCHEDULE.revision}</span>
+            <span style={{ fontSize: 12.5 }}>پیشرفت‌ها: فایل مصوب MPP • تاریخ تهیه: {faDigits(KISH_SCHEDULE.preparedDate)} • {KISH_SCHEDULE.revision}</span>
           </div>
         </div>
 
@@ -283,7 +291,7 @@ export const ConstructionDashboardView: React.FC<ConstructionDashboardViewProps>
             </div>
           </div>
           <div className="xn-panel-actions">
-            <span className="xn-chip xn-chip-brand">{faDigits(KISH_SCHEDULE.milestoneCount)} مایل‌استون</span>
+            <span className="xn-chip xn-chip-brand">{faDigits(completedMilestones)} از {faDigits(KISH_SCHEDULE.milestoneCount)} مایل‌استون تکمیل شده</span>
             <span className="xn-chip xn-chip-neutral">۲ فاز قرارداد</span>
           </div>
         </div>
