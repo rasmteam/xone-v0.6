@@ -99,3 +99,26 @@ UI wiring (lab only, Baran Warm default):
 - **Construction Manager dashboard**: hero chips show schedule title/Rev/dates; KPI 2 replaced with Phase 2 contract (145 days, 26.12% weight, approved progress 6%, date range); WBS/S-Curve panel replaced with a real **Gantt of the 2 contract phases + 8 main work packages** (`ScheduleGantt`, positioned from real Jalali dates, bars include real approved progress fills + percent labels); milestone stepper replaced with the same 9 real milestones (`ScheduleMilestones`).
 - Other dashboard data (financials, clashes, approvals, IPC, MoM, CDE docs) intentionally left as-is until real data is supplied.
 - Verification: `npm run lint` + `npm run build` pass; axe violations on both dashboards remain **0**; no failed network requests; no horizontal overflow at 1440px.
+
+## 6. Real CDE structure — correspondence, minutes, planning (iteration 3)
+
+Real files provided by the user in `assets/` were transcribed into `src/data/kishDocuments.ts`; `KISH_PMO_FOLDER` and `KISH_REAL_DOCUMENTS` (15 files) are prepended to `CDE_FOLDERS` / `CDE_DOCUMENTS` in `src/data/mockData.ts`.
+
+CDE placement (PMO branch, default CDE view `f-pmo`):
+
+| Source folder (assets/) | CDE folder path | Files |
+|---|---|---|
+| `نامه‌ نگاری‌ها/EXPORT/CONSULTANT` | `PMO / CORRESPONDENCE / EXPORT / CONSULTANT` | `...-ARC-LETTER-012/013/014` — معماران معاصر جوان (الهام رضوی) to استودیو پیدا |
+| `نامه‌ نگاری‌ها/EXPORT/EMPLOYER` | `PMO / CORRESPONDENCE / EXPORT / EMPLOYER` | `...-DOC-LETTER-14/15/16` — دفتر فنی مشاور to کارفرما |
+| `نامه‌ نگاری‌ها/IMPORT/CONSULTANT` | `PMO / CORRESPONDENCE / IMPORT / CONSULTANT` | پیشنهاد طرح CNC جداره کارگاهی — استودیو پیدا (حسین کریمی), 1405/09/18 |
+| `نامه‌ نگاری‌ها/IMPORT/EMPLOYER` | `PMO / CORRESPONDENCE / IMPORT / EMPLOYER` | ۲ ضابطه ایمنی حریق کیش (مقاوم‌سازی سازه‌های فولادی ویرایش ۱۴۰۰؛ درهای مقاوم حریق شهریور ۱۳۹۹) |
+| `صورت جلسات اخیر` | `PMO / MINUTES` | صورت‌جلسات امضا‌شده ۰۷۴۲۲ (۱۴۰۵/۰۷/۲۱، ۲ص)، ۰۷۴۲۶ (۱۴۰۵/۰۸/۰۴، ۱ص)، ۰۷۴۴۲ (۱۴۰۵/۰۹/۲۱، ۱ص) — هم‌افزایی هموندان پروژه باران کیش |
+| `بزنامه زمان بندی طراحی پروژه` | `PMO / PLANNING / SCHEDULE` | PDF برنامه Rev 0.1 (۱۴۰۴/۰۹/۱۷) + فایل Microsoft Project مصوب Rev 23 (پیشرفت ۳۰٪) |
+| `مایلستون‌های پروژه` | `PMO / PLANNING / MILESTONES` | PDF ۹ مایلستون کلیدی |
+
+UI/data changes:
+- `CdeFilesView` folder tree rewritten to render recursively from `CDE_FOLDERS` (live document counts, search-aware, deep nesting); default selected folder = `f-pmo`; old mock CDE branches remain below the PMO branch.
+- Added `MPP` to `CdeDocument.format` and CDE format filter/badge; real docs listed with title, ISO code, revision, author, status.
+- Dashboard MoM cards (Design + Construction) now list the 3 real signed minutes and deep-link to `f-pmo-mom`; Design dashboard "Recent CDE uploads" card shows the 4 latest real CDE docs and links to `f-pmo`.
+- Notes: meeting-minute scans are handwritten; header metadata (number/date/subject) was read manually — attendee/action text was not transcribed. JSX code for old mock CDE folders/docs remains in data and still renders.
+- Verification: `npm run lint` + `npm run build` pass; no failed network requests; both dashboards remain 0 axe violations.

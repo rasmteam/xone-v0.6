@@ -3,6 +3,7 @@ import { Project, NavigationTab } from '../types';
 import { ScheduleGantt } from '../components/ScheduleGantt';
 import { ScheduleMilestones } from '../components/ScheduleMilestones';
 import { KISH_SCHEDULE, KISH_MILESTONES, faDigits } from '../data/kishSchedule';
+import { KISH_MINUTES } from '../data/kishDocuments';
 
 interface ConstructionDashboardViewProps {
   currentProject: Project;
@@ -356,20 +357,15 @@ export const ConstructionDashboardView: React.FC<ConstructionDashboardViewProps>
           </div>
           <div className="xn-panel-body">
             <div className="xn-list">
-              <div className="xn-list-card">
-                <div className="xn-list-card-head">
-                  <span className="xn-list-title">جلسه کارگاهی ۴۴: هماهنگی رایزرها</span>
-                  <span className="xn-panel-caption" style={{ whiteSpace: 'nowrap', fontSize: 12.5 }}>دیروز ۱۰:۰۰</span>
+              {KISH_MINUTES.map((m) => (
+                <div key={m.docId} className="xn-list-card">
+                  <div className="xn-list-card-head">
+                    <span className="xn-list-title">صورت‌جلسه {faDigits(m.number)} — {m.title}</span>
+                    <span className="xn-panel-caption" style={{ whiteSpace: 'nowrap', fontSize: 12.5 }}>{faDigits(m.date)}</span>
+                  </div>
+                  <span className="xn-list-desc">{faDigits(m.pages)} صفحه • صورت‌جلسه امضا‌شده • {m.code}</span>
                 </div>
-                <span className="xn-list-desc">توافق بر جابجایی داکت اگزاست بلوک جنوبی به منظور رفع کلش سازه</span>
-              </div>
-              <div className="xn-list-card">
-                <div className="xn-list-card-head">
-                  <span className="xn-list-title">جلسه کارگاهی ۴۳: کیفیت بتن‌ریزی</span>
-                  <span className="xn-panel-caption" style={{ whiteSpace: 'nowrap', fontSize: 12.5 }}>۷ روز پیش</span>
-                </div>
-                <span className="xn-list-desc">تایید اسلامپ و مقاومت نمونه‌های ۲۸ روزه ستون‌های طبقه ۲۱</span>
-              </div>
+              ))}
             </div>
           </div>
           <div className="xn-panel-foot is-stack">
@@ -382,10 +378,10 @@ export const ConstructionDashboardView: React.FC<ConstructionDashboardViewProps>
                 ثبت صورت‌جلسه جدید
                 <span className="material-symbols-outlined">add</span>
               </button>
-              <span>آرشیو (۴۴ مورد)</span>
+              <span>آرشیو ({faDigits(KISH_MINUTES.length)} مورد)</span>
             </div>
             <button
-              onClick={() => onNavigateToCdeFolder?.('f-doc-mom')}
+              onClick={() => onNavigateToCdeFolder?.('f-pmo-mom')}
               className="xn-btn xn-btn-soft xn-btn-block"
               type="button"
             >

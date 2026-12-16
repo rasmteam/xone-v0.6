@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Project, NavigationTab, ClashPreset } from '../types';
 import { ScheduleMilestones } from '../components/ScheduleMilestones';
 import { KISH_SCHEDULE, KISH_MILESTONES, faDigits } from '../data/kishSchedule';
+import { KISH_MINUTES, KISH_RECENT_CDE_DOC_IDS, KISH_REAL_DOCUMENTS } from '../data/kishDocuments';
 
 interface DashboardViewProps {
   currentProject: Project;
@@ -19,13 +20,6 @@ const clashWeeks = [
   { week: 'هفته ۲', resolved: 18, newCount: 22, rHeight: '75%', nHeight: '90%', isCurrent: false },
   { week: 'هفته ۳', resolved: 24, newCount: 15, rHeight: '100%', nHeight: '62%', isCurrent: false },
   { week: 'هفته ۴ (جاری)', resolved: 21, newCount: 6, rHeight: '87%', nHeight: '25%', isCurrent: true },
-];
-
-const cdeUploads = [
-  { id: 'doc-revit-core', ext: 'PDF', cls: 'is-pdf', title: 'گزارش آزمایش بارگذاری شمع‌های عمیق', meta: 'توسط مهندس راد • ۳ ساعت پیش' },
-  { id: 'doc-ifc-coord', ext: 'IFC', cls: 'is-ifc', title: 'ساب‌مدل سازه ستون‌های مرکزی طبقه ۱۵', meta: 'توسط مشاور بهساز سازه • دیروز' },
-  { id: 'doc-dwg-riser', ext: 'DWG', cls: 'is-dwg', title: 'پلان مشاعات و استخر روف‌گاردن', meta: 'توسط آتلیه معماری باران • ۲ روز پیش' },
-  { id: 'doc-revit-core', ext: 'XLSX', cls: 'is-xlsx', title: 'ماتریس تخصیص مسئولیت‌ها RACI', meta: 'توسط مدیر طراحی • ۳ روز پیش' },
 ];
 
 const designIpcDocs = [
@@ -58,6 +52,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const [approvalTab, setApprovalTab] = useState<'action' | 'history'>('action');
   const completedMilestones = KISH_MILESTONES.filter((m) => m.percentComplete >= 100).length;
   const [phase1, phase2] = KISH_SCHEDULE.phases;
+  const recentCdeDocs = KISH_RECENT_CDE_DOC_IDS.map((id) => KISH_REAL_DOCUMENTS.find((d) => d.id === id)).filter((d): d is NonNullable<typeof d> => Boolean(d));
 
   return (
     <div className="xn-page" dir="rtl">
@@ -466,53 +461,34 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
           <div className="xn-panel-body">
             <div className="xn-list">
-              <div className="xn-list-card">
-                <div className="xn-list-card-head">
-                  <span className="xn-list-title">جلسه هماهنگی رفع تداخل رایزرهای تاسیسات برق با خرپای سازه</span>
-                  <button
-                    onClick={() => onTriggerToast('دانلود صورت‌جلسه', 'فایل PDF صورت‌جلسه MOM-ALF-1042-019 دریافت گردید.', 'success')}
-                    className="xn-btn xn-btn-ghost xn-btn-sm"
-                    title="دانلود فایل صورت‌جلسه"
-                    type="button"
-                    style={{ flexShrink: 0 }}
-                  >
-                    <span className="material-symbols-outlined">picture_as_pdf</span>
-                    PDF
-                  </button>
+              {KISH_MINUTES.map((m) => (
+                <div key={m.docId} className="xn-list-card">
+                  <div className="xn-list-card-head">
+                    <span className="xn-list-title">صورت‌جلسه {faDigits(m.number)} — {m.title}</span>
+                    <button
+                      onClick={() => onTriggerToast('دانلود صورت‌جلسه', `فایل PDF صورت‌جلسه ${faDigits(m.number)} دریافت گردید.`, 'success')}
+                      className="xn-btn xn-btn-ghost xn-btn-sm"
+                      title="دانلود فایل صورت‌جلسه"
+                      type="button"
+                      style={{ flexShrink: 0 }}
+                    >
+                      <span className="material-symbols-outlined">picture_as_pdf</span>
+                      PDF
+                    </button>
+                  </div>
+                  <span className="xn-list-desc">{faDigits(m.pages)} صفحه • صورت‌جلسه امضا‌شده</span>
+                  <div className="xn-list-meta">
+                    <span>تاریخ: {faDigits(m.date)}</span>
+                    <span>•</span>
+                    <span className="xn-mono xn-ltr">{m.code}</span>
+                  </div>
                 </div>
-                <span className="xn-list-desc">حاضرین: مهندس پارسا، دکتر پورمند، مهندس علیزاده</span>
-                <div className="xn-list-meta">
-                  <span>تاریخ: ۱۹ آبان ۱۴۰۳</span>
-                  <span>•</span>
-                  <span className="xn-mono xn-ltr">MOM-ALF-1042-019</span>
-                </div>
-              </div>
-              <div className="xn-list-card">
-                <div className="xn-list-card-head">
-                  <span className="xn-list-title">بررسی اتصال شاسی‌های آسانسور پرسرعت ۳ متر بر ثانیه</span>
-                  <button
-                    onClick={() => onTriggerToast('دانلود صورت‌جلسه', 'فایل PDF صورت‌جلسه MOM-ALF-1042-018 دریافت گردید.', 'success')}
-                    className="xn-btn xn-btn-ghost xn-btn-sm"
-                    title="دانلود فایل صورت‌جلسه"
-                    type="button"
-                    style={{ flexShrink: 0 }}
-                  >
-                    <span className="material-symbols-outlined">picture_as_pdf</span>
-                    PDF
-                  </button>
-                </div>
-                <span className="xn-list-desc">حاضرین: تامین‌کننده تجهیزات، مشاور سازه، سرپرست کارگاه</span>
-                <div className="xn-list-meta">
-                  <span>تاریخ: ۱۲ آبان ۱۴۰۳</span>
-                  <span>•</span>
-                  <span className="xn-mono xn-ltr">MOM-ALF-1042-018</span>
-                </div>
-              </div>
+              ))}
             </div>
           </div>
           <div className="xn-panel-foot">
             <button
-              onClick={() => onNavigateToCdeFolder?.('f-doc-mom')}
+              onClick={() => onNavigateToCdeFolder?.('f-pmo-mom')}
               className="xn-btn xn-btn-soft xn-btn-block"
               type="button"
             >
@@ -529,33 +505,37 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <div className="xn-panel-icon"><span className="material-symbols-outlined">folder_open</span></div>
               <h3 className="xn-panel-title" style={{ fontSize: 18.5 }}>فایل های اخیراً بارگذاری‌شده در CDE</h3>
             </div>
-            <span className="xn-panel-caption">پوشه Documents</span>
+            <span className="xn-panel-caption">شاخه PMO</span>
           </div>
           <div className="xn-panel-body">
             <div className="xn-file-list">
-              {cdeUploads.map((file, idx) => (
-                <div
-                  key={idx}
-                  className="xn-file-row"
-                  onClick={() => onOpenDocumentDossier(file.id)}
-                >
-                  <div className="xn-file-main">
-                    <span className={`xn-format-badge ${file.cls}`}>{file.ext}</span>
-                    <div style={{ minWidth: 0 }}>
-                      <div className="xn-file-title">{file.title}</div>
-                      <div className="xn-file-meta">{file.meta}</div>
+              {recentCdeDocs.map((doc) => {
+                const badgeCls =
+                  doc.format === 'PDF' ? 'is-pdf' : doc.format === 'IFC' ? 'is-ifc' : doc.format === 'DWG' ? 'is-dwg' : doc.format === 'XLSX' ? 'is-xlsx' : doc.format === 'MPP' ? 'is-mpp' : 'is-rvt';
+                return (
+                  <div
+                    key={doc.id}
+                    className="xn-file-row"
+                    onClick={() => onOpenDocumentDossier(doc.id)}
+                  >
+                    <div className="xn-file-main">
+                      <span className={`xn-format-badge ${badgeCls}`}>{doc.format}</span>
+                      <div style={{ minWidth: 0 }}>
+                        <div className="xn-file-title">{doc.title}</div>
+                        <div className="xn-file-meta">{doc.author} • {doc.date}</div>
+                      </div>
                     </div>
+                    <button className="xn-file-dl" type="button" aria-label="دانلود فایل">
+                      <span className="material-symbols-outlined">download</span>
+                    </button>
                   </div>
-                  <button className="xn-file-dl" type="button" aria-label="دانلود فایل">
-                    <span className="material-symbols-outlined">download</span>
-                  </button>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
           <div className="xn-panel-foot">
             <button
-              onClick={() => onNavigateToCdeFolder?.('f-ph1')}
+              onClick={() => onNavigateToCdeFolder?.('f-pmo')}
               className="xn-btn xn-btn-soft xn-btn-block"
               type="button"
             >

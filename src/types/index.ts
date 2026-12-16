@@ -56,7 +56,7 @@ export interface CdeDocument {
   id: string;
   isoCode: string;
   title: string;
-  format: 'RVT' | 'IFC' | 'NWD' | 'DWG' | 'XLSX' | 'PDF';
+  format: 'RVT' | 'IFC' | 'NWD' | 'DWG' | 'XLSX' | 'PDF' | 'MPP';
   discipline: string;
   author: string;
   authorRole?: string;

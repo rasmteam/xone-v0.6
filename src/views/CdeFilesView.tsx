@@ -1,6 +1,130 @@
 import React, { useState, useMemo } from 'react';
 import { CdeDocument, CdeFolder } from '../types';
 import { CDE_FOLDERS } from '../data/mockData';
+import { faDigits } from '../data/kishSchedule';
+
+/** Recursively collect a folder and all descendant folder IDs. */
+const collectFolderIds = (folder: CdeFolder): string[] => {
+  let ids = [folder.id];
+  (folder.children ?? []).forEach((child) => {
+    ids = ids.concat(collectFolderIds(child));
+  });
+  return ids;
+};
+
+/** Filter the folder tree by a search query while keeping matching branches visible. */
+const filterFolderTree = (folders: CdeFolder[], query: string): CdeFolder[] => {
+  const q = query.trim().toLowerCase();
+  if (!q) return folders;
+  const matches = (f: CdeFolder) =>
+    `${f.name} ${f.path} ${f.badge ?? ''} ${f.id}`.toLowerCase().includes(q);
+  const walk = (list: CdeFolder[]): CdeFolder[] => {
+    const out: CdeFolder[] = [];
+    list.forEach((folder) => {
+      if (matches(folder)) {
+        out.push(folder);
+        return;
+      }
+      const kids = folder.children ? walk(folder.children) : [];
+      if (kids.length > 0) out.push({ ...folder, children: kids });
+    });
+    return out;
+  };
+  return walk(folders);
+};
+
+interface FolderTreeNodeProps {
+  folder: CdeFolder;
+  depth: number;
+  selectedFolderId: string;
+  expandedFolders: Record<string, boolean>;
+  onSelect: (id: string) => void;
+  onToggle: (id: string) => void;
+  docCounts: Record<string, number>;
+  forceExpanded?: boolean;
+}
+
+const FolderTreeNode: React.FC<FolderTreeNodeProps> = ({
+  folder,
+  depth,
+  selectedFolderId,
+  expandedFolders,
+  onSelect,
+  onToggle,
+  docCounts,
+  forceExpanded = false,
+}) => {
+  const children = folder.children ?? [];
+  const hasChildren = children.length > 0;
+  const isExpanded = forceExpanded || !!expandedFolders[folder.id];
+  const isSelected = selectedFolderId === folder.id;
+  const count = docCounts[folder.id] ?? folder.filesCount ?? 0;
+
+  return (
+    <div>
+      <div
+        onClick={() => onSelect(folder.id)}
+        className={`flex items-center justify-between gap-2 py-1.5 rounded-lg transition-colors cursor-pointer ${
+          isSelected
+            ? 'bg-[#00716B]/10 text-[#00716B] font-bold border border-[#00716B]/25'
+            : 'hover:bg-slate-50 text-slate-700 border border-transparent'
+        }`}
+        style={{ paddingRight: 8 + depth * 13, paddingLeft: 6 }}
+        title={folder.path}
+      >
+        <div className="flex items-center gap-1.5 min-w-0">
+          {hasChildren ? (
+            <span
+              onClick={(e) => {
+                e.stopPropagation();
+                onToggle(folder.id);
+              }}
+              className="material-symbols-outlined text-slate-400 text-[15px] hover:text-slate-700 shrink-0"
+            >
+              {isExpanded ? 'expand_more' : 'chevron_left'}
+            </span>
+          ) : (
+            <span className="w-[15px] shrink-0" />
+          )}
+          <span
+            className={`material-symbols-outlined text-base shrink-0 ${
+              depth === 0 ? 'text-amber-500' : depth === 1 ? 'text-teal-600' : 'text-slate-400'
+            }`}
+          >
+            {hasChildren ? 'folder' : 'description'}
+          </span>
+          <span className={`truncate ${depth === 0 ? 'text-[11.5px] font-bold' : 'text-[11.5px]'}`}>
+            {folder.name}
+          </span>
+        </div>
+        <span
+          className={`shrink-0 font-mono text-[10px] px-1.5 py-0.5 rounded ${
+            isSelected ? 'bg-[#00716B] text-white' : 'bg-slate-100 text-slate-500'
+          }`}
+        >
+          {faDigits(count)}
+        </span>
+      </div>
+      {hasChildren && isExpanded && (
+        <div className="mt-0.5 space-y-0.5">
+          {children.map((child) => (
+            <FolderTreeNode
+              key={child.id}
+              folder={child}
+              depth={depth + 1}
+              selectedFolderId={selectedFolderId}
+              expandedFolders={expandedFolders}
+              onSelect={onSelect}
+              onToggle={onToggle}
+              docCounts={docCounts}
+              forceExpanded={forceExpanded}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
 
 interface CdeFilesViewProps {
   documents: CdeDocument[];
@@ -21,14 +145,15 @@ export const CdeFilesView: React.FC<CdeFilesViewProps> = ({
   initialFolderId
 }) => {
   // Currently active folder ID in the tree (Default: XON-0000-XXX-PHASE 1 as requested)
-  const [selectedFolderId, setSelectedFolderId] = useState<string>(initialFolderId || 'f-ph1');
+  const [selectedFolderId, setSelectedFolderId] = useState<string>(initialFolderId || 'f-pmo');
   const [folderSearch, setFolderSearch] = useState('');
   const [formatFilter, setFormatFilter] = useState<string>('all');
   const [expandedFolders, setExpandedFolders] = useState<Record<string, boolean>>({
-    'f-ph1': true,
-    'f-ph1-arc': true,
-    'f-arc-revit': true,
-    'f-doc': false
+    'f-pmo': true,
+    'f-pmo-corr': true,
+    'f-pmo-plan': true,
+    'f-corr-export': false,
+    'f-corr-import': false,
   });
 
   const toggleFolder = (folderId: string) => {
@@ -67,7 +192,7 @@ export const CdeFilesView: React.FC<CdeFilesViewProps> = ({
 
   const folderInfo = useMemo(() => {
     return findFolderInfo(CDE_FOLDERS, selectedFolderId) || {
-      target: CDE_FOLDERS[2], // default: XON-0000-XXX-PHASE 1
+      target: CDE_FOLDERS[0],
       ancestors: []
     };
   }, [selectedFolderId]);
@@ -76,20 +201,28 @@ export const CdeFilesView: React.FC<CdeFilesViewProps> = ({
   const parentFolder = folderInfo.ancestors.length > 0 ? folderInfo.ancestors[folderInfo.ancestors.length - 1] : null;
   const subFolders = currentFolder.children || [];
 
-  // Helper: recursively collect all folder IDs in a folder branch
-  const collectFolderIds = (folder: CdeFolder): string[] => {
-    let ids = [folder.id];
-    if (folder.children) {
-      for (const child of folder.children) {
-        ids = ids.concat(collectFolderIds(child));
-      }
-    }
-    return ids;
-  };
-
   const currentBranchFolderIds = useMemo(() => {
     return new Set(collectFolderIds(currentFolder));
   }, [currentFolder]);
+
+  // Number of documents in each folder branch, computed live from the documents list
+  const docCounts = useMemo(() => {
+    const map: Record<string, number> = {};
+    const countBranch = (folder: CdeFolder): number => {
+      const ids = new Set(collectFolderIds(folder));
+      const total = documents.filter((d) => {
+        if (d.folderId) return ids.has(d.folderId);
+        return Boolean(d.folderPath && (d.folderPath.includes(folder.path) || d.folderPath.includes(folder.name)));
+      }).length;
+      map[folder.id] = total;
+      (folder.children ?? []).forEach((child) => countBranch(child));
+      return total;
+    };
+    CDE_FOLDERS.forEach((folder) => countBranch(folder));
+    return map;
+  }, [documents]);
+
+  const filteredTree = useMemo(() => filterFolderTree(CDE_FOLDERS, folderSearch), [folderSearch]);
 
   // Filter documents dynamically according to the selected folder and format
   const filteredDocs = useMemo(() => {
@@ -181,373 +314,30 @@ export const CdeFilesView: React.FC<CdeFilesViewProps> = ({
             />
           </div>
 
-          {/* Folder Hierarchy Tree */}
-          <div className="space-y-1 text-xs max-h-[640px] overflow-y-auto pr-1">
-            {/* Root 1: DOCUMENT */}
-            <div className="space-y-1">
-              <div
-                onClick={() => handleSelectFolder('f-doc')}
-                className={`flex items-center justify-between p-2 rounded-xl transition-colors cursor-pointer ${
-                  selectedFolderId === 'f-doc'
-                    ? 'bg-[#00716B]/10 text-[#00716B] font-bold border border-[#00716B]/30'
-                    : 'hover:bg-slate-50 text-slate-700'
-                }`}
-              >
-                <div className="flex items-center gap-2">
-                  <span
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      toggleFolder('f-doc');
-                    }}
-                    className="material-symbols-outlined text-slate-400 text-sm hover:text-slate-700"
-                  >
-                    {expandedFolders['f-doc'] ? 'expand_more' : 'chevron_left'}
-                  </span>
-                  <span className="material-symbols-outlined text-amber-500 text-base">folder</span>
-                  <span className="font-mono text-[11px]">XON-0000-XXX-DOCUMENT</span>
-                </div>
-                <span className="text-[10px] text-slate-400 font-mono">۲ فایل</span>
-              </div>
-
-              {expandedFolders['f-doc'] && (
-                <div className="mr-5 space-y-1 border-r border-slate-200 pr-2">
-                  <div
-                    onClick={() => handleSelectFolder('f-doc-contracts')}
-                    className={`flex items-center justify-between p-1.5 rounded-lg cursor-pointer ${
-                      selectedFolderId === 'f-doc-contracts'
-                        ? 'bg-[#00716B] text-white font-bold'
-                        : 'text-slate-600 hover:bg-slate-100'
-                    }`}
-                  >
-                    <div className="flex items-center gap-1.5">
-                      <span className="material-symbols-outlined text-xs">description</span>
-                      <span>قراردادها و الحاقیه‌ها</span>
-                    </div>
-                    <span className="text-[10px] opacity-80">۱</span>
-                  </div>
-                  <div
-                    onClick={() => handleSelectFolder('f-doc-specs')}
-                    className={`flex items-center justify-between p-1.5 rounded-lg cursor-pointer ${
-                      selectedFolderId === 'f-doc-specs'
-                        ? 'bg-[#00716B] text-white font-bold'
-                        : 'text-slate-600 hover:bg-slate-100'
-                    }`}
-                  >
-                    <div className="flex items-center gap-1.5">
-                      <span className="material-symbols-outlined text-xs">gavel</span>
-                      <span>مشخصات فنی و ضوابط</span>
-                    </div>
-                    <span className="text-[10px] opacity-80">۱</span>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Root 2: IMPORT */}
-            <div
-              onClick={() => handleSelectFolder('f-import')}
-              className={`flex items-center justify-between p-2 rounded-xl transition-colors cursor-pointer ${
-                selectedFolderId === 'f-import'
-                  ? 'bg-[#00716B]/10 text-[#00716B] font-bold border border-[#00716B]/30'
-                  : 'hover:bg-slate-50 text-slate-700'
-              }`}
-            >
-              <div className="flex items-center gap-2">
-                <span className="w-3"></span>
-                <span className="material-symbols-outlined text-amber-500 text-base">folder</span>
-                <span className="font-mono text-[11px]">XON-0000-XXX-IMPORT</span>
-              </div>
-              <span className="text-[10px] text-slate-400 font-mono">۱ سند</span>
-            </div>
-
-            {/* Root 3: PHASE 1 */}
-            <div className="space-y-1">
-              <div
-                onClick={() => handleSelectFolder('f-ph1')}
-                className={`flex items-center justify-between p-2 rounded-xl transition-colors cursor-pointer ${
-                  selectedFolderId === 'f-ph1'
-                    ? 'bg-[#00716B]/10 text-[#00716B] font-bold border border-[#00716B]/30'
-                    : 'hover:bg-slate-50 text-slate-800 font-semibold'
-                }`}
-              >
-                <div className="flex items-center gap-1.5">
-                  <span
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      toggleFolder('f-ph1');
-                    }}
-                    className="material-symbols-outlined text-slate-400 text-sm hover:text-slate-700"
-                  >
-                    {expandedFolders['f-ph1'] ? 'expand_more' : 'chevron_left'}
-                  </span>
-                  <span className="material-symbols-outlined text-amber-500 text-base">folder_special</span>
-                  <span className="font-mono text-[11px]">XON-0000-XXX-PHASE 1</span>
-                </div>
-                <span className="text-[10px] bg-teal-50 text-[#00716B] font-bold px-1.5 py-0.5 rounded border border-teal-200">
-                  ۲۴ فایل
-                </span>
-              </div>
-
-              {expandedFolders['f-ph1'] && (
-                <div className="mr-3 space-y-1 border-r border-slate-200 pr-2">
-                  {/* Sub 1: ARC (Architecture) */}
-                  <div className="space-y-1">
-                    <div
-                      onClick={() => handleSelectFolder('f-ph1-arc')}
-                      className={`flex items-center justify-between p-1.5 rounded-lg cursor-pointer ${
-                        selectedFolderId === 'f-ph1-arc'
-                          ? 'bg-[#00716B]/15 text-[#00716B] font-bold'
-                          : 'text-slate-700 hover:bg-slate-100'
-                      }`}
-                    >
-                      <div className="flex items-center gap-1.5">
-                        <span
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            toggleFolder('f-ph1-arc');
-                          }}
-                          className="material-symbols-outlined text-slate-400 text-xs hover:text-slate-700"
-                        >
-                          {expandedFolders['f-ph1-arc'] ? 'expand_more' : 'chevron_left'}
-                        </span>
-                        <span className="material-symbols-outlined text-amber-500 text-sm">folder</span>
-                        <span className="font-mono text-[11px]">PH1-ARC (معماری)</span>
-                      </div>
-                      <span className="text-[10px] text-slate-400">۱۴ فایل</span>
-                    </div>
-
-                    {expandedFolders['f-ph1-arc'] && (
-                      <div className="mr-4 space-y-1 border-r border-slate-200 pr-2">
-                        <div
-                          onClick={() => handleSelectFolder('f-arc-3dmax')}
-                          className={`flex items-center justify-between p-1.5 rounded-lg cursor-pointer ${
-                            selectedFolderId === 'f-arc-3dmax'
-                              ? 'bg-[#00716B] text-white font-bold'
-                              : 'text-slate-600 hover:bg-slate-100'
-                          }`}
-                        >
-                          <div className="flex items-center gap-1.5">
-                            <span className="material-symbols-outlined text-xs">folder</span>
-                            <span className="font-mono text-[11px]">3DMAX</span>
-                          </div>
-                          <span className="text-[10px] opacity-80">۲</span>
-                        </div>
-
-                        <div
-                          onClick={() => handleSelectFolder('f-arc-cad')}
-                          className={`flex items-center justify-between p-1.5 rounded-lg cursor-pointer ${
-                            selectedFolderId === 'f-arc-cad'
-                              ? 'bg-[#00716B] text-white font-bold'
-                              : 'text-slate-600 hover:bg-slate-100'
-                          }`}
-                        >
-                          <div className="flex items-center gap-1.5">
-                            <span className="material-symbols-outlined text-xs">folder</span>
-                            <span className="font-mono text-[11px]">CAD (پلان‌ها)</span>
-                          </div>
-                          <span className="text-[10px] opacity-80">۳</span>
-                        </div>
-
-                        {/* REVIT Folder */}
-                        <div className="space-y-1">
-                          <div
-                            onClick={() => handleSelectFolder('f-arc-revit')}
-                            className={`flex items-center justify-between p-1.5 rounded-lg cursor-pointer ${
-                              selectedFolderId === 'f-arc-revit'
-                                ? 'bg-[#00716B]/15 text-[#00716B] font-bold'
-                                : 'text-slate-700 hover:bg-slate-100'
-                            }`}
-                          >
-                            <div className="flex items-center gap-1.5">
-                              <span
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  toggleFolder('f-arc-revit');
-                                }}
-                                className="material-symbols-outlined text-xs text-slate-400"
-                              >
-                                {expandedFolders['f-arc-revit'] ? 'expand_more' : 'chevron_left'}
-                              </span>
-                              <span className="material-symbols-outlined text-teal-600 text-sm">folder</span>
-                              <span className="font-mono text-[11px]">PH1-ARC-REVIT</span>
-                            </div>
-                            <span className="text-[10px] text-teal-700 font-bold font-mono">۷</span>
-                          </div>
-
-                          {expandedFolders['f-arc-revit'] && (
-                            <div className="mr-4 space-y-1 border-r border-[#00716B]/30 pr-2">
-                              <div
-                                onClick={() => handleSelectFolder('f-revit-3d')}
-                                className={`flex items-center justify-between p-1.5 rounded-lg cursor-pointer ${
-                                  selectedFolderId === 'f-revit-3d'
-                                    ? 'bg-[#00716B] text-white font-bold shadow-xs'
-                                    : 'text-slate-700 hover:bg-teal-50'
-                                }`}
-                              >
-                                <div className="flex items-center gap-1.5">
-                                  <span className="material-symbols-outlined text-xs">view_in_ar</span>
-                                  <span>3D model</span>
-                                </div>
-                                <span className="text-[10px] opacity-90 font-mono">۴ فایل</span>
-                              </div>
-
-                              <div
-                                onClick={() => handleSelectFolder('f-revit-anim')}
-                                className={`flex items-center justify-between p-1.5 rounded-lg cursor-pointer ${
-                                  selectedFolderId === 'f-revit-anim'
-                                    ? 'bg-[#00716B] text-white font-bold shadow-xs'
-                                    : 'text-slate-700 hover:bg-teal-50'
-                                }`}
-                              >
-                                <div className="flex items-center gap-1.5">
-                                  <span className="material-symbols-outlined text-xs">movie</span>
-                                  <span>Animation</span>
-                                </div>
-                                <span className="text-[10px] opacity-90 font-mono">۲ فایل</span>
-                              </div>
-                            </div>
-                          )}
-                        </div>
-
-                        <div
-                          onClick={() => handleSelectFolder('f-arc-rhino')}
-                          className={`flex items-center justify-between p-1.5 rounded-lg cursor-pointer ${
-                            selectedFolderId === 'f-arc-rhino'
-                              ? 'bg-[#00716B] text-white font-bold'
-                              : 'text-slate-600 hover:bg-slate-100'
-                          }`}
-                        >
-                          <div className="flex items-center gap-1.5">
-                            <span className="material-symbols-outlined text-xs">folder</span>
-                            <span className="font-mono text-[11px]">Rhino</span>
-                          </div>
-                          <span className="text-[10px] opacity-80">۱</span>
-                        </div>
-
-                        <div
-                          onClick={() => handleSelectFolder('f-arc-lumion')}
-                          className={`flex items-center justify-between p-1.5 rounded-lg cursor-pointer ${
-                            selectedFolderId === 'f-arc-lumion'
-                              ? 'bg-[#00716B] text-white font-bold'
-                              : 'text-slate-600 hover:bg-slate-100'
-                          }`}
-                        >
-                          <div className="flex items-center gap-1.5">
-                            <span className="material-symbols-outlined text-xs">folder</span>
-                            <span className="font-mono text-[11px]">Lumion</span>
-                          </div>
-                          <span className="text-[10px] opacity-80">۱</span>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Sub 2: Financial & IPC (صورت‌وضعیت‌ها و فایل‌های اکسل) */}
-                  <div
-                    onClick={() => handleSelectFolder('f-ph1-financial')}
-                    className={`flex items-center justify-between p-1.5 rounded-lg cursor-pointer ${
-                      selectedFolderId === 'f-ph1-financial'
-                        ? 'bg-emerald-600 text-white font-bold shadow-xs'
-                        : 'text-emerald-800 hover:bg-emerald-50 bg-emerald-50/40 border border-emerald-200/60'
-                    }`}
-                  >
-                    <div className="flex items-center gap-1.5">
-                      <span className="material-symbols-outlined text-sm">table_chart</span>
-                      <span className="font-bold">صورت‌وضعیت‌ها (اکسل IPC)</span>
-                    </div>
-                    <span className="text-[10px] font-mono px-1 rounded bg-white/20">۳ فایل</span>
-                  </div>
-
-                  {/* Sub 3: STR (Structure) */}
-                  <div
-                    onClick={() => handleSelectFolder('f-ph1-str')}
-                    className={`flex items-center justify-between p-1.5 rounded-lg cursor-pointer ${
-                      selectedFolderId === 'f-ph1-str'
-                        ? 'bg-[#00716B] text-white font-bold'
-                        : 'text-slate-700 hover:bg-slate-100'
-                    }`}
-                  >
-                    <div className="flex items-center gap-1.5">
-                      <span className="material-symbols-outlined text-amber-500 text-sm">folder</span>
-                      <span className="font-mono text-[11px]">PH1-STR (سازه)</span>
-                    </div>
-                    <span className="text-[10px] text-slate-400 font-mono">۲ فایل</span>
-                  </div>
-
-                  {/* Sub 4: MEC (Mechanical) */}
-                  <div
-                    onClick={() => handleSelectFolder('f-ph1-mec')}
-                    className={`flex items-center justify-between p-1.5 rounded-lg cursor-pointer ${
-                      selectedFolderId === 'f-ph1-mec'
-                        ? 'bg-[#00716B] text-white font-bold'
-                        : 'text-slate-700 hover:bg-slate-100'
-                    }`}
-                  >
-                    <div className="flex items-center gap-1.5">
-                      <span className="material-symbols-outlined text-amber-500 text-sm">folder</span>
-                      <span className="font-mono text-[11px]">PH1-MEC (مکانیک)</span>
-                    </div>
-                    <span className="text-[10px] text-slate-400 font-mono">۲ فایل</span>
-                  </div>
-
-                  {/* Sub 5: ELC (Electrical) */}
-                  <div
-                    onClick={() => handleSelectFolder('f-ph1-elc')}
-                    className={`flex items-center justify-between p-1.5 rounded-lg cursor-pointer ${
-                      selectedFolderId === 'f-ph1-elc'
-                        ? 'bg-[#00716B] text-white font-bold'
-                        : 'text-slate-700 hover:bg-slate-100'
-                    }`}
-                  >
-                    <div className="flex items-center gap-1.5">
-                      <span className="material-symbols-outlined text-amber-500 text-sm">folder</span>
-                      <span className="font-mono text-[11px]">PH1-ELC (برق)</span>
-                    </div>
-                    <span className="text-[10px] text-slate-400 font-mono">۲ فایل</span>
-                  </div>
-
-                  {/* Sub 6: NAVIS (Clash Coordination) */}
-                  <div
-                    onClick={() => handleSelectFolder('f-ph1-navis')}
-                    className={`flex items-center justify-between p-1.5 rounded-lg cursor-pointer ${
-                      selectedFolderId === 'f-ph1-navis'
-                        ? 'bg-[#00716B] text-white font-bold'
-                        : 'text-slate-700 hover:bg-slate-100'
-                    }`}
-                  >
-                    <div className="flex items-center gap-1.5">
-                      <span className="material-symbols-outlined text-teal-600 text-sm">folder</span>
-                      <span className="font-mono text-[11px]">PH1-NAVIS (کلش)</span>
-                    </div>
-                    <span className="text-[10px] text-slate-400 font-mono">۱ فایل</span>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Root 4: PHASE 2 (Empty Folder to demonstrate empty state) */}
-            <div
-              onClick={() => handleSelectFolder('f-ph2')}
-              className={`flex items-center justify-between p-2 rounded-xl transition-colors cursor-pointer ${
-                selectedFolderId === 'f-ph2'
-                  ? 'bg-[#00716B]/10 text-[#00716B] font-bold border border-[#00716B]/30'
-                  : 'hover:bg-slate-50 text-slate-700'
-              }`}
-            >
-              <div className="flex items-center gap-2">
-                <span className="w-3"></span>
-                <span className="material-symbols-outlined text-slate-400 text-base">folder_off</span>
-                <span className="font-mono text-[11px]">XON-0000-XXX-PHASE 2</span>
-              </div>
-              <span className="text-[10px] text-slate-400 font-mono bg-slate-100 px-1.5 py-0.5 rounded">
-                خالی (۰)
-              </span>
-            </div>
+          {/* Folder Hierarchy Tree (data-driven from CDE_FOLDERS) */}
+          <div className="space-y-1 text-xs max-h-[640px] overflow-y-auto pr-1 pl-1">
+            {filteredTree.length > 0 ? (
+              filteredTree.map((folder) => (
+                <FolderTreeNode
+                  key={folder.id}
+                  folder={folder}
+                  depth={0}
+                  selectedFolderId={selectedFolderId}
+                  expandedFolders={expandedFolders}
+                  onSelect={handleSelectFolder}
+                  onToggle={toggleFolder}
+                  docCounts={docCounts}
+                  forceExpanded={folderSearch.trim().length > 0}
+                />
+              ))
+            ) : (
+              <div className="p-3 text-center text-slate-500">شاخه‌ای با این عبارت یافت نشد.</div>
+            )}
           </div>
 
           <div className="pt-2 border-t border-slate-100 text-[11px] text-slate-400 flex items-center justify-between">
             <span>پروژه فعال CDE:</span>
-            <span className="font-mono font-bold text-slate-700">PRJ-1042 (برج آلفا)</span>
+            <span className="font-mono font-bold text-slate-700">XON-1006-BRK (باران کیش ۱)</span>
           </div>
         </div>
 
@@ -604,7 +394,7 @@ export const CdeFilesView: React.FC<CdeFilesViewProps> = ({
                       <div className="flex items-center justify-between mt-1 text-[11px] text-slate-500">
                         <span>{sub.badge || 'پوشه فعال'}</span>
                         <span className="font-mono text-slate-600 bg-white px-1.5 py-0.2 rounded border border-slate-200">
-                          {sub.filesCount} فایل
+                          {faDigits(docCounts[sub.id] ?? sub.filesCount)} فایل
                         </span>
                       </div>
                     </div>
@@ -710,6 +500,14 @@ export const CdeFilesView: React.FC<CdeFilesViewProps> = ({
                 >
                   PDF
                 </button>
+                <button
+                  onClick={() => setFormatFilter('MPP')}
+                  className={`px-2 py-1 rounded-lg font-mono font-bold transition-all ${
+                    formatFilter === 'MPP' ? 'bg-slate-800 text-white shadow-2xs' : 'bg-white text-slate-600 hover:bg-slate-200'
+                  }`}
+                >
+                  MPP
+                </button>
               </div>
 
               <div className="flex items-center gap-2">
@@ -757,6 +555,8 @@ export const CdeFilesView: React.FC<CdeFilesViewProps> = ({
                                 ? 'bg-amber-50 text-amber-800 border border-amber-200'
                                 : doc.format === 'XLSX'
                                 ? 'bg-emerald-100 text-emerald-900 border border-emerald-300 font-bold'
+                                : doc.format === 'MPP'
+                                ? 'bg-slate-800 text-white border border-slate-700'
                                 : 'bg-purple-50 text-purple-700 border border-purple-200'
                             }`}
                           >

@@ -377,6 +377,7 @@ html, body { background-color: var(--lab-bg) !important; }
 [class~="bg-[#f7f9fb]"] { background-color: var(--lab-surface-2) !important; }
 [class~="border-[#00716B]"] { border-color: var(--lab-brand) !important; }
 [class~="border-[#00716B]/20"] { border-color: color-mix(in oklab, var(--lab-brand) 20%, transparent) !important; }
+[class~="border-[#00716B]/25"] { border-color: color-mix(in oklab, var(--lab-brand) 25%, transparent) !important; }
 [class~="border-[#00716B]/30"] { border-color: color-mix(in oklab, var(--lab-brand) 30%, transparent) !important; }
 [class~="border-[#00f2fe]/30"] { border-color: color-mix(in oklab, var(--lab-cyan) 30%, transparent) !important; }
 [class~="border-[#00f2fe]/40"] { border-color: color-mix(in oklab, var(--lab-cyan) 40%, transparent) !important; }
@@ -554,7 +555,6 @@ html[data-lab-theme]:not([data-lab-theme="original"]) [class~="hover:bg-slate-50
 html[data-lab-theme]:not([data-lab-theme="original"]) [class~="hover:bg-slate-50/80"]:hover { background-color: color-mix(in oklab, var(--lab-slate-50) 80%, transparent) !important; }
 html[data-lab-theme]:not([data-lab-theme="original"]) [class~="hover:bg-slate-700"]:hover { background-color: var(--lab-slate-700) !important; }
 html[data-lab-theme]:not([data-lab-theme="original"]) [class~="hover:bg-slate-800"]:hover { background-color: var(--lab-slate-800) !important; }
-html[data-lab-theme]:not([data-lab-theme="original"]) [class~="hover:bg-teal-50"]:hover { background-color: var(--lab-teal-50) !important; }
 html[data-lab-theme]:not([data-lab-theme="original"]) [class~="hover:bg-teal-50/20"]:hover { background-color: color-mix(in oklab, var(--lab-teal-50) 20%, transparent) !important; }
 html[data-lab-theme]:not([data-lab-theme="original"]) [class~="hover:bg-teal-50/30"]:hover { background-color: color-mix(in oklab, var(--lab-teal-50) 30%, transparent) !important; }
 html[data-lab-theme]:not([data-lab-theme="original"]) [class~="hover:bg-teal-50/60"]:hover { background-color: color-mix(in oklab, var(--lab-teal-50) 60%, transparent) !important; }

@@ -1,4 +1,5 @@
 import { Project, CdeFolder, CdeDocument, ClashItem, ApprovalItem, RolePermission, UserOverride, Milestone, IpcCertificate } from '../types';
+import { KISH_PMO_FOLDER, KISH_REAL_DOCUMENTS } from './kishDocuments';
 
 export const PROJECTS: Project[] = [
   {
@@ -305,6 +306,7 @@ export const PROJECTS: Project[] = [
 ];
 
 export const CDE_FOLDERS: CdeFolder[] = [
+  KISH_PMO_FOLDER,
   {
     id: 'f-doc',
     name: 'XON-0000-XXX-DOCUMENT',
@@ -405,6 +407,8 @@ export const CDE_FOLDERS: CdeFolder[] = [
 ];
 
 export const CDE_DOCUMENTS: CdeDocument[] = [
+  // Real Baran Kish PMO documents (correspondence, minutes, schedule, milestones) from assets/
+  ...KISH_REAL_DOCUMENTS,
   // 1. Files in f-revit-3d (3D model)
   {
     id: 'doc-revit-core',

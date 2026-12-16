@@ -53,6 +53,11 @@ Demo flow: login submit (any values) → role selection (`ورود به پیشخ
   - `DashboardView`: KPI 2 (program duration/weights) + milestones panel (`ScheduleMilestones`).
   - `ConstructionDashboardView`: hero chips, KPI 2 (Phase 2 contract), `ScheduleGantt` panel (phases + main work packages), milestones panel (`ScheduleMilestones`).
 - **All other Kish figures remain prototype mock content** (financial progress, clashes/BIM, approvals, IPC, MoM, CDE documents, daily report buttons, etc.). Do not replace them until the user provides the real data for each area. User rule: **only use files the user explicitly attaches; do not pull data from Downloads/other folders on your own.**
+- **Real CDE documents & folder branch imported in the lab** from the user-approved assets folders (`نامه‌ نگاری‌ها`, `صورت جلسات اخیر`, `برنامه زمان بندی طراحی پروژه`, `مایلستون‌های پروژه`) — data in `src/data/kishDocuments.ts`:
+  - `KISH_PMO_FOLDER` is prepended to `CDE_FOLDERS`; `KISH_REAL_DOCUMENTS` (15 files) prepended to `CDE_DOCUMENTS` in `src/data/mockData.ts`.
+  - Tree: `PMO` → `مکاتبات (Correspondence)` → `EXPORT (صادره)` / `IMPORT (وارده)` → `CONSULTANT` / `EMPLOYER` (9 files) · `صورت‌جلسات (MoM)` (3 signed minutes 07422 / 07426 / 07442) · `برنامه‌ریزی و کنترل (Planning)` → `برنامه زمان‌بندی (Schedule)` (PDF Rev 0.1 + approved MPP Rev 23) · `مایلستون‌ها (Milestones)` (PDF).
+  - `CdeFilesView` folder tree is now **data-driven recursive** (live document counts, default folder `f-pmo`); supports `MPP` format filter/badge; old mock branches remain below the real PMO branch.
+  - Dashboard MoM cards now list the 3 real signed minutes and deep-link to `f-pmo-mom`; Design dashboard "Recent CDE uploads" card shows the 4 latest real CDE docs (`KISH_RECENT_CDE_DOC_IDS`) and links to `f-pmo`. Other dashboard metrics/cards remain mock until further data is supplied.
 - Baran Kish = `PROJECTS[0]`, id `baran-kish`, code `PRJ-KISH` (portfolio card still has the old mock profile: 560 units, 13 floors, 140k m², 35% progress, 2,850B toman budget, LOD 350, 14 clashes, 284 docs — untouched for now).
 - Work only in the lab (`~/Xone-V0.6-design-lab`); do not port to `main` unless the user approves.
 
