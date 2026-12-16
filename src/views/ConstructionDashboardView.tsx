@@ -1,5 +1,8 @@
 import React from 'react';
 import { Project, NavigationTab } from '../types';
+import { ScheduleGantt } from '../components/ScheduleGantt';
+import { ScheduleMilestones } from '../components/ScheduleMilestones';
+import { KISH_SCHEDULE, faDigits } from '../data/kishSchedule';
 
 interface ConstructionDashboardViewProps {
   currentProject: Project;
@@ -13,23 +16,6 @@ const histColumns = [
   { value: '۳۲', week: 'W42', height: 50, mix: 42, current: false },
   { value: '۲۱', week: 'W43', height: 32, mix: 66, current: false },
   { value: '۱۲', week: 'W44', height: 18, mix: 100, current: true },
-];
-
-const scPhases = [
-  { name: 'فاز فونداسیون و حائل', value: '۱۰۰٪', width: '100%', note: 'پایان یافته و تحویل دائم', noteBrand: false, accent: false },
-  { name: 'اسکلت بتنی (تا سقف ۲۲)', value: '۸۸٪', width: '88%', note: 'زون A بتن‌ریزی فعال', noteBrand: true, accent: false },
-  { name: 'تاسیسات مکانیکی و شفت', value: '۴۲٪', width: '42%', note: 'رایزرها در طبقات ۶ الی ۱۶', noteBrand: false, accent: false },
-  { name: 'نازک‌کاری و وال‌پست', value: '۱۵٪', width: '15%', note: 'تیغه‌چینی زیرزمین ۲ و ۱', noteBrand: false, accent: true },
-];
-
-const scXLabels = [
-  'W01 (تجهیز)',
-  'W12 (گودبرداری)',
-  'W24 (فونداسیون)',
-  'W36 (سقف طبقه ۱۰)',
-  'W44 (امروز • سقف ۲۲)',
-  'W52 (تکمیل اسکلت)',
-  'W68 (تاسیسات نهایی)',
 ];
 
 const siteFiles = [
@@ -62,8 +48,11 @@ export const ConstructionDashboardView: React.FC<ConstructionDashboardViewProps>
           </div>
         </div>
         <div className="xn-hero-meta">
-          <span className="xn-chip xn-chip-brand">هفته ۴۴ • فاز ۲ سازه</span>
-          <span className="xn-live"><span className="xn-live-dot" /> آخرین به‌روزرسانی زنده کارگاه: ۱۰ دقیقه پیش</span>
+          <span className="xn-chip xn-chip-brand">برنامه زمان‌بندی طراحی • {KISH_SCHEDULE.revision}</span>
+          <span className="xn-chip xn-chip-neutral">
+            <span className="material-symbols-outlined">calendar_month</span>
+            {faDigits(KISH_SCHEDULE.durationDays)} روز • {faDigits(KISH_SCHEDULE.startDate)} تا {faDigits(KISH_SCHEDULE.endDate)}
+          </span>
           <button
             onClick={() => onTriggerToast('ثبت گزارش روزانه', 'فرم ثبت گزارش روزانه کارگاه باز شد.', 'info')}
             className="xn-btn xn-btn-primary"
@@ -99,22 +88,22 @@ export const ConstructionDashboardView: React.FC<ConstructionDashboardViewProps>
           </div>
         </article>
 
-        {/* Card 2: Physical Progress */}
+        {/* Card 2: Phase 2 Contract Schedule (real Baran Kish data) */}
         <article className="xn-kpi">
           <div className="xn-kpi-top">
-            <span className="xn-kpi-label">پیشرفت فیزیکی (WBS)</span>
-            <span className="xn-kpi-icon"><span className="material-symbols-outlined">construction</span></span>
+            <span className="xn-kpi-label">فاز دوم قرارداد</span>
+            <span className="xn-kpi-icon"><span className="material-symbols-outlined">calendar_month</span></span>
           </div>
           <div className="xn-kpi-mid">
             <div className="xn-kpi-main">
-              <span className="xn-kpi-value is-brand">۶۲.۴۰٪</span>
-              <span className="xn-kpi-caption is-success"><span dir="ltr">+۱.۸۲٪</span> این هفته</span>
+              <span className="xn-kpi-value is-brand">۱۴۵</span>
+              <span className="xn-kpi-caption">روز • وزن ۲۶.۱۲٪ از برنامه</span>
             </div>
-            <div className="xn-ring" style={{ '--p': '62.4%' } as React.CSSProperties} />
+            <div className="xn-ring" style={{ '--p': '26.12%' } as React.CSSProperties} />
           </div>
           <div className="xn-kpi-foot">
-            <span>خط مبنا مصوب (Baseline): ۶۵.۸۰٪</span>
-            <span className="is-danger"><span dir="ltr">−۳.۴٪</span> انحراف</span>
+            <span>بازه فاز ۲</span>
+            <span className="is-strong">۱۴۰۵/۰۸/۰۴ تا ۱۴۰۵/۱۲/۲۹</span>
           </div>
         </article>
 
@@ -184,67 +173,34 @@ export const ConstructionDashboardView: React.FC<ConstructionDashboardViewProps>
 
       {/* SECTION 2: WBS & S-CURVE + BIM CLASH */}
       <section className="xn-row-2 xn-row-2--8-4">
-        {/* WBS & S-Curve */}
+        {/* Design Schedule & Contract Phases (real Baran Kish schedule) */}
         <div className="xn-panel">
           <div className="xn-panel-head">
             <div className="xn-panel-title-wrap">
               <div className="xn-panel-icon"><span className="material-symbols-outlined">stacked_line_chart</span></div>
               <div>
-                <h2 className="xn-panel-title">برنامه زمان‌بندی و منحنی S پیشرفت (WBS &amp; S-Curve)</h2>
-                <p className="xn-panel-sub">پایش همزمان خط مبنای مصوب قرارداد در برابر پیشرفت واقعی کارگاه</p>
+                <h2 className="xn-panel-title">برنامه زمان‌بندی طراحی و فازهای قرارداد</h2>
+                <p className="xn-panel-sub">فازها و بسته‌های کاری اصلی بر اساس برنامه زمان‌بندی پروژه باران کیش</p>
               </div>
             </div>
             <div className="xn-panel-actions">
-              <span className="xn-legend">
-                <span><span className="xn-legend-dot" style={{ background: 'var(--lab-chart-muted)' }} /> خط مبنا (Baseline 65.8%)</span>
-                <span><span className="xn-legend-dot" style={{ background: 'var(--lab-brand)', height: 4, width: 14, borderRadius: 2 }} /> واقعی (Actual 62.4%)</span>
-              </span>
-              <span className="xn-chip xn-chip-neutral">هفته ۴۴ (جاری)</span>
+              <span className="xn-chip xn-chip-brand">{faDigits(KISH_SCHEDULE.durationDays)} روز</span>
+              <span className="xn-chip xn-chip-neutral">{KISH_SCHEDULE.revision}</span>
             </div>
           </div>
           <div className="xn-panel-body">
-            <div className="xn-sc-wrap">
-              <svg className="xn-sc-svg" preserveAspectRatio="none" viewBox="0 0 700 200">
-                <defs>
-                  <linearGradient id="xnActualGradient" x1="0" x2="132" y1="0" y2="1">
-                    <stop offset="0%" style={{ stopColor: 'var(--lab-brand)', stopOpacity: 0.20 }} />
-                    <stop offset="100%" style={{ stopColor: 'var(--lab-brand)', stopOpacity: 0 }} />
-                  </linearGradient>
-                </defs>
-                <line className="xn-sc-grid" x1="0" x2="700" y1="20" y2="20" />
-                <line className="xn-sc-grid" x1="0" x2="700" y1="65" y2="65" />
-                <line className="xn-sc-grid" x1="0" x2="700" y1="110" y2="110" />
-                <line className="xn-sc-grid" x1="0" x2="700" y1="155" y2="155" />
-                <path className="xn-sc-baseline" d="M 0 190 Q 180 180 320 110 T 520 40 L 700 15" />
-                <path d="M 0 190 Q 180 185 320 125 T 480 72 L 480 190 Z" fill="url(#xnActualGradient)" />
-                <path className="xn-sc-actual" d="M 0 190 Q 180 185 320 125 T 480 72" />
-                <line className="xn-sc-today" x1="480" x2="480" y1="38" y2="190" />
-                <circle cx="480" cy="72" r="5" fill="var(--lab-brand)" stroke="#fff" strokeWidth="2" />
-                <circle cx="480" cy="55" r="4" fill="var(--lab-chart-muted)" stroke="#fff" strokeWidth="1.5" />
-                <rect className="xn-sc-badge" x="410" y="14" width="140" height="22" rx="5" />
-                <text className="xn-sc-badge-text" x="480" y="29.5" textAnchor="middle" direction="rtl">هفته ۴۴: ۶۲.۴٪ کارگاهی</text>
-              </svg>
-              <div className="xn-sc-xaxis">
-                {scXLabels.map((label) => (
-                  <span key={label} dir="ltr" className={`xn-sc-xlabel${label.startsWith('W44') ? ' is-current' : ''}`}>{label}</span>
-                ))}
+            <div className="xn-gantt-legend-row">
+              <div className="xn-legend">
+                <span><span className="xn-gantt-key is-phase" /> فاز قرارداد</span>
+                <span><span className="xn-gantt-key is-package" /> بسته کاری</span>
               </div>
+              <span className="xn-panel-caption">تعداد کل فعالیت‌ها: {faDigits(KISH_SCHEDULE.taskCount)}</span>
             </div>
-
-            <div className="xn-phases">
-              {scPhases.map((phase) => (
-                <div key={phase.name} className={`xn-phase${phase.accent ? ' is-accent' : ''}`}>
-                  <div className="xn-phase-head">
-                    <span className="xn-phase-name">{phase.name}</span>
-                    <span className="xn-phase-val">{phase.value}</span>
-                  </div>
-                  <div className="xn-phase-track">
-                    <div className="xn-phase-fill" style={{ width: phase.width }} />
-                  </div>
-                  <span className={`xn-phase-note${phase.noteBrand ? ' is-brand' : ''}`}>{phase.note}</span>
-                </div>
-              ))}
-            </div>
+            <ScheduleGantt />
+          </div>
+          <div className="xn-panel-foot">
+            <span>بازه برنامه: {faDigits(KISH_SCHEDULE.startDate)} تا {faDigits(KISH_SCHEDULE.endDate)}</span>
+            <span style={{ fontSize: 12.5 }}>تاریخ تهیه: {faDigits(KISH_SCHEDULE.preparedDate)} • {KISH_SCHEDULE.revision}</span>
           </div>
         </div>
 
@@ -316,65 +272,23 @@ export const ConstructionDashboardView: React.FC<ConstructionDashboardViewProps>
         </div>
       </section>
 
-      {/* SECTION 3: MILESTONES STEPPER */}
+      {/* SECTION 3: MILESTONES (real Baran Kish milestones) */}
       <section className="xn-panel">
         <div className="xn-panel-head">
           <div className="xn-panel-title-wrap">
             <div className="xn-panel-icon"><span className="material-symbols-outlined">flag</span></div>
             <div>
-              <h2 className="xn-panel-title">مایل‌استون‌های کلیدی فاز ساخت و اجرا</h2>
-              <p className="xn-panel-sub">نقاط عطف اصلی قرارداد احداث {currentProject.name}</p>
+              <h2 className="xn-panel-title">مایل‌استون‌های کلیدی پروژه</h2>
+              <p className="xn-panel-sub">بر اساس سند مایل‌استون‌های پروژه باران کیش</p>
             </div>
           </div>
           <div className="xn-panel-actions">
-            <span className="xn-chip xn-chip-brand">۳ از ۷ مایل‌استون تکمیل شده</span>
-            <span className="xn-chip xn-chip-positive"><span className="xn-dot" /> وضعیت کل: طبق تعهدات</span>
+            <span className="xn-chip xn-chip-brand">{faDigits(KISH_SCHEDULE.milestoneCount)} مایل‌استون</span>
+            <span className="xn-chip xn-chip-neutral">۲ فاز قرارداد</span>
           </div>
         </div>
         <div className="xn-panel-body">
-          <div className="xn-ms-scroll">
-            <div className="xn-ms-wrap" style={{ '--xn-cols': 7, '--xn-done': 2 } as React.CSSProperties}>
-              <div className="xn-ms-line" />
-              <div className="xn-ms-line--done" />
-              <div className="xn-ms-list">
-                <div className="xn-ms is-done">
-                  <div className="xn-ms-dot"><span className="material-symbols-outlined">check</span></div>
-                  <div className="xn-ms-title">گودبرداری و فونداسیون رادیه</div>
-                  <span className="xn-ms-status is-done">فروردین ۱۴۰۲ • تکمیل</span>
-                </div>
-                <div className="xn-ms is-done">
-                  <div className="xn-ms-dot"><span className="material-symbols-outlined">check</span></div>
-                  <div className="xn-ms-title">اسکلت زیرزمین‌ها تا تراز ۰.۰</div>
-                  <span className="xn-ms-status is-done">آبان ۱۴۰۲ • تکمیل</span>
-                </div>
-                <div className="xn-ms is-active">
-                  <div className="xn-ms-dot is-active"><span className="material-symbols-outlined">cached</span></div>
-                  <div className="xn-ms-title" style={{ color: 'var(--lab-brand)' }}>بتن‌ریزی سقف ۲۲ و تکمیل اسکلت</div>
-                  <span className="xn-ms-chip is-active">در حال اجرا (۸۸٪)</span>
-                </div>
-                <div className="xn-ms is-pending">
-                  <div className="xn-ms-dot is-pending"><span style={{ fontWeight: 700, fontSize: 14 }}>۴</span></div>
-                  <div className="xn-ms-title">شفت‌های مکانیکال و باسک‌داکت</div>
-                  <span className="xn-ms-status">موعد: آذر ۱۴۰۳</span>
-                </div>
-                <div className="xn-ms is-pending">
-                  <div className="xn-ms-dot is-pending"><span style={{ fontWeight: 700, fontSize: 14 }}>۵</span></div>
-                  <div className="xn-ms-title">تیغه‌چینی و وال‌پست پیرامونی</div>
-                  <span className="xn-ms-status">موعد: بهمن ۱۴۰۳</span>
-                </div>
-                <div className="xn-ms is-pending">
-                  <div className="xn-ms-dot is-pending"><span style={{ fontWeight: 700, fontSize: 14 }}>۶</span></div>
-                  <div className="xn-ms-title">تست گرم تاسیسات و آسانسورها</div>
-                  <span className="xn-ms-status">موعد: خرداد ۱۴۰۴</span>
-                </div>
-                <div className="xn-ms is-final">
-                  <div className="xn-ms-dot is-final"><span className="material-symbols-outlined" style={{ fontSize: 17 }}>emoji_events</span></div>
-                  <div className="xn-ms-title">تحویل موقت کارگاه به بهره‌بردار</div>
-                  <span className="xn-ms-status is-final">شهریور ۱۴۰۴</span>
-                </div>
-              </div>
-            </div>
-          </div>
+          <ScheduleMilestones />
         </div>
       </section>
 

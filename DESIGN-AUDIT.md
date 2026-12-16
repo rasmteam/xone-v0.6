@@ -78,3 +78,23 @@ No horizontal overflow at 1440px on any audited screen.
 - Lab redesign (Baran Warm default): http://localhost:3001
 - Baseline prototype (untouched): http://localhost:3000
 - Design Lab panel (bottom-left) switches: theme, card corners, card shadow.
+
+## 5. Real data imported — timing & milestones (iteration 2)
+
+Source files (provided by user in `assets/`):
+- `assets/بزنامه زمان بندی طراحی پروژه/Baran Kish V0.1 14040917-1750 - A3.pdf` — program schedule (2 pages, A3), Rev 0.1, prepared 1404/09/17.
+- `assets/بزنامه زمان بندی طراحی پروژه/Baran Kish V0.1 14040917-1750-مصوب.mpp` — approved Microsoft Project source.
+- `assets/مایلستون‌های پروژه/مایلستون‌های پروژه باران کیش یک.pdf` — 9 project milestones with WBS + target dates.
+
+Data module: `src/data/kishSchedule.ts`
+- Project span **566 days**, **1404/06/01 → 1405/12/29**, **49 tasks**, **2 contract phases**, **9 milestones**.
+- Phase 1 contract: 421 days, weight 73.88% (1404/06/01 → 1405/08/04).
+- Phase 2 contract: 145 days, weight 26.12% (1405/08/04 → 1405/12/29).
+- 9 milestones: start (1.1), employer approvals for Phase 1 design, Phase 2 architecture, structure, electrical, mechanical, employer coordination, interior architecture Phase 2, finish (1.4).
+- Schedule note: adding 6 employer-approval milestones shifted the program end by 30 days; engineering activities are planned without interruption.
+
+UI wiring (lab only, Baran Warm default):
+- **Design Manager dashboard**: KPI 2 replaced with real program duration (566 days), date range, task/milestone counts, phase weights; timeline panel replaced with the 9 real milestones + schedule note + prepared date/revision.
+- **Construction Manager dashboard**: hero chips show schedule title/Rev/dates; KPI 2 replaced with Phase 2 contract (145 days, 26.12%, date range); WBS/S-Curve panel replaced with a real **Gantt of the 2 contract phases + 8 main work packages** (`ScheduleGantt`, positioned from real Jalali dates); milestone stepper replaced with the same 9 real milestones (`ScheduleMilestones`).
+- Other dashboard data (financials, clashes, approvals, IPC, MoM, CDE docs) intentionally left as-is until real data is supplied.
+- Verification: `npm run lint` + `npm run build` pass; axe violations on both dashboards remain **0**; no failed network requests; no horizontal overflow at 1440px.

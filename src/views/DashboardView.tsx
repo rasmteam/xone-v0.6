@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { Project, NavigationTab, ClashPreset } from '../types';
+import { ScheduleMilestones } from '../components/ScheduleMilestones';
+import { KISH_SCHEDULE, faDigits } from '../data/kishSchedule';
 
 interface DashboardViewProps {
   currentProject: Project;
@@ -17,17 +19,6 @@ const clashWeeks = [
   { week: 'هفته ۲', resolved: 18, newCount: 22, rHeight: '75%', nHeight: '90%', isCurrent: false },
   { week: 'هفته ۳', resolved: 24, newCount: 15, rHeight: '100%', nHeight: '62%', isCurrent: false },
   { week: 'هفته ۴ (جاری)', resolved: 21, newCount: 6, rHeight: '87%', nHeight: '25%', isCurrent: true },
-];
-
-const designMilestones = [
-  { title: 'نازک‌کاری مرکز داده‌ها', done: true, label: 'انجام شده' },
-  { title: 'معماری طبقات ۲۱ تا ۲۵', done: true, label: 'انجام شده' },
-  { title: 'فضای تجاری لبه پروژه', done: true, label: 'انجام شده' },
-  { title: 'نمای طبقات فوقانی', done: false, label: 'انجام نشده' },
-  { title: 'تاسیسات مکانیکی', done: false, label: 'انجام نشده' },
-  { title: 'دیوارچینی نیم‌طبقه', done: false, label: 'انجام نشده' },
-  { title: 'شوروم‌های جدید', done: false, label: 'انجام نشده' },
-  { title: 'تحویل نهایی پروژه', done: false, label: 'انجام نشده (پایان ۱۴۰۵)', isFinal: true },
 ];
 
 const cdeUploads = [
@@ -116,22 +107,26 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
         </article>
 
-        {/* KPI 2: Physical Design Progress */}
+        {/* KPI 2: Design Schedule (real Baran Kish data) */}
         <article className="xn-kpi">
           <div className="xn-kpi-top">
-            <span className="xn-kpi-label">پیشرفت فیزیکی طراحی</span>
-            <span className="xn-kpi-icon"><span className="material-symbols-outlined">architecture</span></span>
+            <span className="xn-kpi-label">برنامه زمان‌بندی طراحی</span>
+            <span className="xn-kpi-icon"><span className="material-symbols-outlined">calendar_month</span></span>
           </div>
           <div className="xn-kpi-mid">
             <div className="xn-kpi-main">
-              <span className="xn-kpi-value is-brand">۷۸.۵٪</span>
-              <span className="xn-kpi-caption is-success"><span dir="ltr">+۱.۲٪</span> این هفته</span>
+              <span className="xn-kpi-value is-brand">{faDigits(KISH_SCHEDULE.durationDays)}</span>
+              <span className="xn-kpi-caption">روز • {faDigits(KISH_SCHEDULE.startDate)} تا {faDigits(KISH_SCHEDULE.endDate)}</span>
+              <span className="xn-tag xn-tag-neutral">
+                <span className="material-symbols-outlined">event</span>
+                {faDigits(KISH_SCHEDULE.taskCount)} فعالیت • {faDigits(KISH_SCHEDULE.milestoneCount)} مایلستون
+              </span>
             </div>
-            <div className="xn-ring" style={{ '--p': '78.5%' } as React.CSSProperties} />
+            <div className="xn-ring" style={{ '--p': '73.88%' } as React.CSSProperties} />
           </div>
           <div className="xn-kpi-foot">
-            <span>خط مبنا (Baseline)</span>
-            <span className="is-strong">مطابق برنامه زمان‌بندی</span>
+            <span>وزن فاز ۱: <b className="is-strong">۷۳.۸۸٪</b></span>
+            <span>وزن فاز ۲: <b className="is-strong">۲۶.۱۲٪</b></span>
           </div>
         </article>
 
@@ -365,47 +360,34 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
       </section>
 
-      {/* ROW 3: MILESTONES TIMELINE */}
+      {/* ROW 3: MILESTONES TIMELINE (real Baran Kish milestones) */}
       <section className="xn-panel">
         <div className="xn-panel-head">
           <div className="xn-panel-title-wrap">
             <div className="xn-panel-icon"><span className="material-symbols-outlined">flag</span></div>
             <div>
-              <h2 className="xn-panel-title">تایم‌لاین اجرایی و مایل‌استون‌های کلیدی پروژه</h2>
-              <p className="xn-panel-sub">۱۵ فروردین تا ۳ آذر ۱۴۰۵ • نقاط عطف طراحی و هماهنگی</p>
+              <h2 className="xn-panel-title">مایل‌استون‌های پروژه باران کیش</h2>
+              <p className="xn-panel-sub">
+                {faDigits(KISH_SCHEDULE.milestoneCount)} مایل‌استون کلیدی • بازه برنامه: {faDigits(KISH_SCHEDULE.startDate)} تا {faDigits(KISH_SCHEDULE.endDate)}
+              </p>
             </div>
           </div>
           <div className="xn-panel-actions">
-            <span className="xn-chip xn-chip-brand">۳ از ۸ مایل‌استون تکمیل‌شده</span>
-            <span className="xn-chip xn-chip-positive"><span className="xn-dot" /> طبق برنامه</span>
-            <button
-              onClick={() => onNavigate('cde')}
-              className="xn-btn xn-btn-ghost xn-btn-sm"
-              type="button"
-            >
-              <span className="material-symbols-outlined">search</span>
-              مشاهده جدول کامل WBS
-            </button>
+            <span className="xn-chip xn-chip-brand">{faDigits(KISH_SCHEDULE.milestoneCount)} مایل‌استون</span>
+            <span className="xn-chip xn-chip-neutral">۲ فاز قرارداد</span>
+            <span className="xn-chip xn-chip-neutral">{KISH_SCHEDULE.revision}</span>
           </div>
         </div>
         <div className="xn-panel-body">
-          <div className="xn-ms-scroll">
-            <div className="xn-ms-wrap" style={{ '--xn-cols': 8, '--xn-done': 2 } as React.CSSProperties}>
-              <div className="xn-ms-line" />
-              <div className="xn-ms-line--done" />
-              <div className="xn-ms-list">
-                {designMilestones.map((m, idx) => (
-                  <div key={idx} className={`xn-ms${m.done ? ' is-done' : m.isFinal ? ' is-final' : ' is-pending'}`}>
-                    <div className={`xn-ms-dot${m.done ? '' : m.isFinal ? ' is-final' : ' is-pending'}`}>
-                      <span className="material-symbols-outlined">{m.done ? 'check' : m.isFinal ? 'flag' : 'radio_button_unchecked'}</span>
-                    </div>
-                    <div className="xn-ms-title">{m.title}</div>
-                    <span className={`xn-ms-chip ${m.done ? 'is-done' : m.isFinal ? 'is-final' : 'is-pending'}`}>{m.label}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
+          <ScheduleMilestones />
+        </div>
+        <div className="xn-panel-foot">
+          <span style={{ maxWidth: '78ch' }}>
+            <b style={{ color: 'var(--xn-text-2)' }}>ملاحظات برنامه:</b> {KISH_SCHEDULE.note}
+          </span>
+          <span style={{ whiteSpace: 'nowrap', fontSize: 12.5 }}>
+            تاریخ تهیه: {faDigits(KISH_SCHEDULE.preparedDate)} • {KISH_SCHEDULE.revision}
+          </span>
         </div>
       </section>
 

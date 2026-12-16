@@ -41,10 +41,18 @@ Demo flow: login submit (any values) → role selection (`ورود به پیشخ
 - `src/App.tsx` — presentation bar (`نسخه آزمایشی CDE`) now minimized by default, expanded-state contrast improved.
 - `src/views/DashboardView.tsx` also has bidi-isolated signed numbers; tabs no longer misuse `role="tablist"`.
 
-## Data status (same on both branches)
-- Real Baran Kish data has **not** been provided yet; app uses `src/data/mockData.ts`.
-- Baran Kish = `PROJECTS[0]`, id `baran-kish`, code `PRJ-KISH` (560 units, 13 floors, 140k m², 35% progress, 2,850B toman budget, LOD 350, 14 clashes, 284 docs).
-- Dashboard numbers/text are still the prototype's hard-coded content (now structured in small arrays at top of each dashboard file + JSX). When real Kish data arrives, mirror it into the lab as well so redesign tests use real content. Content accuracy > code architecture for this pitch deck.
+## Data status
+- **Real Baran Kish schedule + milestones are imported in the lab** from the user-attached files in `assets/`:
+  - `assets/بزنامه زمان بندی طراحی پروژه/Baran Kish V0.1 14040917-1750 - A3.pdf`
+  - `assets/بزنامه زمان بندی طراحی پروژه/Baran Kish V0.1 14040917-1750-مصوب.mpp`
+  - `assets/مایلستون‌های پروژه/مایلستون‌های پروژه باران کیش یک.pdf`
+  Structured data lives in `src/data/kishSchedule.ts` (566 days, 1404/06/01 → 1405/12/29, Rev 0.1, prepared 1404/09/17; 49 tasks; 2 contract phases; 9 milestones; schedule note). Helpers: `faDigits`, `kishDayOffset`, `KISH_SCHEDULE_SPAN_DAYS`.
+- Where the real timing data is used:
+  - `DashboardView`: KPI 2 (program duration/weights) + milestones panel (`ScheduleMilestones`).
+  - `ConstructionDashboardView`: hero chips, KPI 2 (Phase 2 contract), `ScheduleGantt` panel (phases + main work packages), milestones panel (`ScheduleMilestones`).
+- **All other Kish figures remain prototype mock content** (financial progress, clashes/BIM, approvals, IPC, MoM, CDE documents, daily report buttons, etc.). Do not replace them until the user provides the real data for each area. User rule: **only use files the user explicitly attaches; do not pull data from Downloads/other folders on your own.**
+- Baran Kish = `PROJECTS[0]`, id `baran-kish`, code `PRJ-KISH` (portfolio card still has the old mock profile: 560 units, 13 floors, 140k m², 35% progress, 2,850B toman budget, LOD 350, 14 clashes, 284 docs — untouched for now).
+- Work only in the lab (`~/Xone-V0.6-design-lab`); do not port to `main` unless the user approves.
 
 ## Verification / audit state
 See `DESIGN-AUDIT.md` for full audit + results. Summary:
