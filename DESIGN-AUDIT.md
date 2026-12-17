@@ -122,3 +122,14 @@ UI/data changes:
 - Dashboard MoM cards (Design + Construction) now list the 3 real signed minutes and deep-link to `f-pmo-mom`; Design dashboard "Recent CDE uploads" card shows the 4 latest real CDE docs and links to `f-pmo`.
 - Notes: meeting-minute scans are handwritten; header metadata (number/date/subject) was read manually — attendee/action text was not transcribed. JSX code for old mock CDE folders/docs remains in data and still renders.
 - Verification: `npm run lint` + `npm run build` pass; no failed network requests; both dashboards remain 0 axe violations.
+
+## 7. PDF image preview system (iteration 4)
+
+- `scripts/generate-pdf-previews.py` renders all 14 real PDF documents from `assets/` into WebP page images under `public/previews/<doc-id>/page-NN.webp` (67 pages total, 1300px wide, quality 80, ~5.5 MB).
+- `CdeDocument.previewPageCount` added (optional); set for the 14 real PDF docs in `src/data/kishDocuments.ts` (37 pages for fire-coating regulation, 16 for fire-door regulation, 2 for minutes 07422, 2 for schedule PDF, 1 for the rest). The approved `.mpp` has no preview (shows a clear placeholder).
+- New `src/modals/RealDocumentDossierModal.tsx`, routed from `DocumentDossierModal.tsx` for real Kish PMO docs (`isKishRealDocument`):
+  - Displays the actual PDF content page-by-page as images (object width full, link "نمایش در اندازه کامل" opens image in new tab), with previous/next buttons and a page `<select>` for multi-page documents (e.g. 37-page regulation, 2-page minutes/schedule).
+  - Replaces the old static Alpha-tower chrome for real docs with real document title, ISO code, status, suitability code, metadata rows (discipline, author, role, date, revision, size, format, status), CDE folder path and a current-version card.
+  - MPP document shows a "no image preview for this format" placeholder plus metadata.
+- Legacy mock documents keep the old dossier modal unchanged.
+- Verified with Playwright: default CDE PMO row count 15; single-page letter preview, 2-page schedule page 2 navigation, 37-page fire-coating page 2 navigation, MPP placeholder, minutes 07422 page 1/2 preview — all preview images load with naturalWidth 1300, 0 failed `/previews/` requests; `npm run lint` + `npm run build` pass.

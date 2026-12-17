@@ -1,6 +1,8 @@
 import React, { useRef, useState } from 'react';
 import { CdeDocument } from '../types';
 import { useDissolve } from '../hooks/useDissolve';
+import { isKishRealDocument } from '../data/kishDocuments';
+import { RealDocumentDossierModal } from './RealDocumentDossierModal';
 
 interface DocumentDossierModalProps {
   isOpen: boolean;
@@ -25,6 +27,19 @@ export const DocumentDossierModal: React.FC<DocumentDossierModalProps> = ({
   const shownDoc = document || lastDocRef.current;
 
   if (!visible || !shownDoc) return null;
+
+  // Real Baran Kish PMO documents (correspondence, minutes, schedule, milestones) use the image-based preview dossier.
+  if (isKishRealDocument(shownDoc)) {
+    return (
+      <RealDocumentDossierModal
+        key={shownDoc.id}
+        shownDoc={shownDoc}
+        closing={closing}
+        onClose={onClose}
+        onDownload={onDownload}
+      />
+    );
+  }
 
   return (
     <div

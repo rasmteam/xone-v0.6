@@ -68,6 +68,8 @@ export interface CdeDocument {
   suitabilityCode: string; // e.g. Code A, S2, S3
   folderPath: string;
   folderId?: string;
+  /** Number of rendered preview page images under public/previews/<doc-id>/page-NN.webp */
+  previewPageCount?: number;
 }
 
 export interface IpcItem {

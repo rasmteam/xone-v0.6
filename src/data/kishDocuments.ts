@@ -149,6 +149,7 @@ export const KISH_CORRESPONDENCE_DOCS: CdeDocument[] = [
     status: 'shared',
     statusLabel: 'نامه صادره',
     suitabilityCode: 'Code B (اطلاع‌رسانی)',
+    previewPageCount: 1,
     folderPath: 'PMO / CORRESPONDENCE / EXPORT / CONSULTANT',
     folderId: 'f-corr-export-consultant'
   },
@@ -166,6 +167,7 @@ export const KISH_CORRESPONDENCE_DOCS: CdeDocument[] = [
     status: 'shared',
     statusLabel: 'نامه صادره',
     suitabilityCode: 'Code B (اطلاع‌رسانی)',
+    previewPageCount: 1,
     folderPath: 'PMO / CORRESPONDENCE / EXPORT / CONSULTANT',
     folderId: 'f-corr-export-consultant'
   },
@@ -183,6 +185,7 @@ export const KISH_CORRESPONDENCE_DOCS: CdeDocument[] = [
     status: 'shared',
     statusLabel: 'نامه صادره',
     suitabilityCode: 'Code B (اطلاع‌رسانی)',
+    previewPageCount: 1,
     folderPath: 'PMO / CORRESPONDENCE / EXPORT / CONSULTANT',
     folderId: 'f-corr-export-consultant'
   },
@@ -202,6 +205,7 @@ export const KISH_CORRESPONDENCE_DOCS: CdeDocument[] = [
     status: 'shared',
     statusLabel: 'نامه صادره',
     suitabilityCode: 'Code B (اطلاع‌رسانی)',
+    previewPageCount: 1,
     folderPath: 'PMO / CORRESPONDENCE / EXPORT / EMPLOYER',
     folderId: 'f-corr-export-employer'
   },
@@ -219,6 +223,7 @@ export const KISH_CORRESPONDENCE_DOCS: CdeDocument[] = [
     status: 'shared',
     statusLabel: 'نامه صادره',
     suitabilityCode: 'Code B (اطلاع‌رسانی)',
+    previewPageCount: 1,
     folderPath: 'PMO / CORRESPONDENCE / EXPORT / EMPLOYER',
     folderId: 'f-corr-export-employer'
   },
@@ -236,6 +241,7 @@ export const KISH_CORRESPONDENCE_DOCS: CdeDocument[] = [
     status: 'shared',
     statusLabel: 'نامه صادره',
     suitabilityCode: 'Code B (اطلاع‌رسانی)',
+    previewPageCount: 1,
     folderPath: 'PMO / CORRESPONDENCE / EXPORT / EMPLOYER',
     folderId: 'f-corr-export-employer'
   },
@@ -255,6 +261,7 @@ export const KISH_CORRESPONDENCE_DOCS: CdeDocument[] = [
     status: 'shared',
     statusLabel: 'نامه وارده',
     suitabilityCode: 'Code B (در دست بررسی)',
+    previewPageCount: 1,
     folderPath: 'PMO / CORRESPONDENCE / IMPORT / CONSULTANT',
     folderId: 'f-corr-import-consultant'
   },
@@ -274,6 +281,7 @@ export const KISH_CORRESPONDENCE_DOCS: CdeDocument[] = [
     status: 'approved',
     statusLabel: 'ضابطه ابلاغی',
     suitabilityCode: 'Code A (الزام‌آور)',
+    previewPageCount: 37,
     folderPath: 'PMO / CORRESPONDENCE / IMPORT / EMPLOYER',
     folderId: 'f-corr-import-employer'
   },
@@ -291,6 +299,7 @@ export const KISH_CORRESPONDENCE_DOCS: CdeDocument[] = [
     status: 'approved',
     statusLabel: 'ضابطه ابلاغی',
     suitabilityCode: 'Code A (الزام‌آور)',
+    previewPageCount: 16,
     folderPath: 'PMO / CORRESPONDENCE / IMPORT / EMPLOYER',
     folderId: 'f-corr-import-employer'
   }
@@ -311,6 +320,7 @@ export const KISH_MINUTES_DOCS: CdeDocument[] = [
     status: 'approved',
     statusLabel: 'صورت‌جلسه امضا‌شده',
     suitabilityCode: 'S1 (تایید شده)',
+    previewPageCount: 2,
     folderPath: 'PMO / MINUTES',
     folderId: 'f-pmo-mom'
   },
@@ -328,6 +338,7 @@ export const KISH_MINUTES_DOCS: CdeDocument[] = [
     status: 'approved',
     statusLabel: 'صورت‌جلسه امضا‌شده',
     suitabilityCode: 'S1 (تایید شده)',
+    previewPageCount: 1,
     folderPath: 'PMO / MINUTES',
     folderId: 'f-pmo-mom'
   },
@@ -345,6 +356,7 @@ export const KISH_MINUTES_DOCS: CdeDocument[] = [
     status: 'approved',
     statusLabel: 'صورت‌جلسه امضا‌شده',
     suitabilityCode: 'S1 (تایید شده)',
+    previewPageCount: 1,
     folderPath: 'PMO / MINUTES',
     folderId: 'f-pmo-mom'
   }
@@ -365,6 +377,7 @@ export const KISH_PLANNING_DOCS: CdeDocument[] = [
     status: 'approved',
     statusLabel: 'نسخه مبنا (Rev 0.1)',
     suitabilityCode: 'Code A (مبنای برنامه)',
+    previewPageCount: 2,
     folderPath: 'PMO / PLANNING / SCHEDULE',
     folderId: 'f-pmo-schedule'
   },
@@ -399,6 +412,7 @@ export const KISH_PLANNING_DOCS: CdeDocument[] = [
     status: 'approved',
     statusLabel: 'مایلستون‌های مصوب',
     suitabilityCode: 'Code A (مبنای برنامه)',
+    previewPageCount: 1,
     folderPath: 'PMO / PLANNING / MILESTONES',
     folderId: 'f-pmo-milestones'
   }
@@ -409,3 +423,7 @@ export const KISH_REAL_DOCUMENTS: CdeDocument[] = [
   ...KISH_MINUTES_DOCS,
   ...KISH_PLANNING_DOCS
 ];
+
+/** True for the real Baran Kish PMO documents (correspondence / minutes / planning) imported from assets/. */
+export const isKishRealDocument = (doc: CdeDocument): boolean =>
+  doc.id.startsWith('doc-corr-') || doc.id.startsWith('doc-pmo-');
