@@ -133,3 +133,19 @@ UI/data changes:
   - MPP document shows a "no image preview for this format" placeholder plus metadata.
 - Legacy mock documents keep the old dossier modal unchanged.
 - Verified with Playwright: default CDE PMO row count 15; single-page letter preview, 2-page schedule page 2 navigation, 37-page fire-coating page 2 navigation, MPP placeholder, minutes 07422 page 1/2 preview — all preview images load with naturalWidth 1300, 0 failed `/previews/` requests; `npm run lint` + `npm run build` pass.
+
+## 8. Real approved clashes in BIM 3D viewer (iteration 5)
+
+Source: user-attached `~/Downloads/توضیحات تداخلات.pdf` (4 slides, each with annotated 3D reference image + fields + common note).
+
+- `src/data/kishClashes.ts` — 4 approved clashes with real fields only:
+  - `CL-002` | کانال هوا + لوله آب سرد | عدم تعریف فضای آزاد میان کانال هوا و لوله آب سرد در تاسیسات | سقف راهرو البی طبقه همکف
+  - `CL-003` | نگهدارنده سینی کابل + نگهدارنده داکت | تداخل در فاصله‌گذاری و جانمایی تجهیزات نگهدارنده | سقف راهرو البی طبقه همکف
+  - `CL-004` | پلنیوم باکس سقف کاذب + دریچه خطی هوا | اختلاف ارتفاع یا تراز نصب پلنیوم باکس نسبت به سقف کاذب | سقف راهرو البی طبقه همکف
+  - `CL-014` | HVAC + سقف کاذب | کانال HVAC وارد فضای پلنیوم شده و ۱۵۰ میلی‌متر از عمق موجود سقف کاذب تجاوز می‌کند | سقف البی طبقه همکف
+  - All: وضعیت «بحرانی، قابل حل» + note «لازم به ذکر است تمامی داده‌های مکانیکال و الکتریکال به صورت پیش‌فرض است و هنوز مدارک اصلی پروژه کامل نشده است.»
+- Reference images extracted from PDF pages to `public/clashes/cl-002.webp` (724×685), `cl-003.webp` (724×628), `cl-004.webp` (724×677), `cl-014.webp` (1111×528).
+- 3D Clash Explorer (`ClashDetectionView.tsx`) now uses these 4 clashes: side list shows 4 real clashes; selecting one swaps the reference image + all shown info; working image controls (zoom in/out/reset, full-size new tab) replace fake orbit/pan/section buttons; HUD shows only real status, elements, location, description and common note (removed penetration, coordinates, element IDs, zone, age, assigned person and fabricated coordinator note).
+- New `src/modals/ApprovedClashDetailModal.tsx` (opened from viewer's «مشاهده شناسنامه کامل تعارض» / «شناسنامه فنی») shows real fields + image + note only.
+- Legacy clash register/heatmap/KPIs and `CLASHES` mock registry left untouched; legacy `ClashDetailModal` remains for the mock register and its 3D button now just opens the approved viewer with an explanatory toast.
+- Verified with Playwright: 4 side items, CL-002→CL-003→CL-004→CL-014 swap images (all loaded, 0 failed `/clashes/` requests), zoom control changes zoom (reset works), approved modal shows CL-014 real fields and no fake penetration label; `npm run lint` + `npm run build` pass; dashboards remain 0 axe violations.

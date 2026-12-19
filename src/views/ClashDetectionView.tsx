@@ -2,6 +2,9 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { ClashItem, ClashPreset } from '../types';
 import { CLASHES } from '../data/mockData';
 import { ClashDetailModal } from '../modals/ClashDetailModal';
+import { ApprovedClashDetailModal } from '../modals/ApprovedClashDetailModal';
+import { KISH_APPROVED_CLASHES, KishApprovedClash } from '../data/kishClashes';
+import { faDigits } from '../data/kishSchedule';
 
 interface ClashDetectionViewProps {
   onTriggerToast: (title: string, desc: string, type?: 'success' | 'error' | 'info') => void;
@@ -69,8 +72,14 @@ export const ClashDetectionView: React.FC<ClashDetectionViewProps> = ({ onTrigge
   // Main sub-section state: Coordination Dashboard vs Full Clash Register
   const [activeSubTab, setActiveSubTab] = useState<'coordination-dashboard' | 'clash-register'>('coordination-dashboard');
 
-  // Currently focused clash for 3D viewer & dossier
-  const [selectedClash, setSelectedClash] = useState<ClashItem>(CLASHES[0]);
+  // Approved 3D viewer clashes (real data from «توضیحات تداخلات»)
+  const [selectedApprovedId, setSelectedApprovedId] = useState<string>(KISH_APPROVED_CLASHES[0].id);
+  const selectedApproved: KishApprovedClash =
+    KISH_APPROVED_CLASHES.find((c) => c.id === selectedApprovedId) ?? KISH_APPROVED_CLASHES[0];
+  const [imageZoom, setImageZoom] = useState(1);
+  const [isApprovedDetailOpen, setIsApprovedDetailOpen] = useState(false);
+  const [approvedModalClash, setApprovedModalClash] = useState<KishApprovedClash | null>(null);
+  // Legacy mock clash register drawer/modal
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
   const [modalClash, setModalClash] = useState<ClashItem | null>(null);
 
@@ -212,17 +221,26 @@ export const ClashDetectionView: React.FC<ClashDetectionViewProps> = ({ onTrigge
     });
   }, [floorLevelFilter, disciplinePairFilter, severityFilter, statusFilter, typeFilter, searchQuery]);
 
-  // Open Clash in 3D Viewer
+  // The 3D viewer now shows the 4 approved clashes from «توضیحات تداخلات».
   const handleViewIn3D = (clash: ClashItem) => {
-    setSelectedClash(clash);
     setActiveSubTab('coordination-dashboard');
-    onTriggerToast('انتقال به نمایشگر سه‌بعدی', `دوربین روی تداخل ${clash.code} متمرکز شد.`, 'info');
+    onTriggerToast(
+      'نمایشگر سه‌بعدی',
+      `نمایشگر سه‌بعدی ۴ تداخل تاییدشده سند «توضیحات تداخلات» را نمایش می‌دهد؛ رکورد ${clash.code} مربوط به ثبت نمونه است.`,
+      'info'
+    );
   };
 
-  // Open Detailed Dossier Modal
+  // Open legacy mock clash dossier (register table)
   const handleOpenDetailModal = (clash: ClashItem) => {
     setModalClash(clash);
     setIsDetailModalOpen(true);
+  };
+
+  // Open real approved clash dossier
+  const handleOpenApprovedDetail = (clash: KishApprovedClash) => {
+    setApprovedModalClash(clash);
+    setIsApprovedDetailOpen(true);
   };
 
   return (
@@ -575,236 +593,233 @@ export const ClashDetectionView: React.FC<ClashDetectionViewProps> = ({ onTrigge
             </div>
           </div>
 
-          {/* Interactive 3D Clash Inspector */}
+          {/* Interactive 3D Clash Inspector — real approved clashes from «توضیحات تداخلات» */}
           <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden flex flex-col">
             <div className="p-4 lg:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-100">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[#00716B] text-white flex items-center justify-center shadow-xs">
+                <div className="w-10 h-10 rounded-xl bg-[#00716B] text-white flex items-center justify-center shadow-xs shrink-0">
                   <span className="material-symbols-outlined text-2xl">view_in_ar</span>
                 </div>
                 <div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 flex-wrap">
                     <h2 className="text-xl sm:text-2xl font-bold text-slate-800 leading-tight">
                       ناظر سه‌بعدی و عارضه‌یابی تعاملی (Interactive 3D Clash Explorer)
                     </h2>
                     <span className="px-2.5 py-0.5 rounded-full bg-[#00716B]/10 text-[#00716B] font-bold text-xs border border-[#00716B]/20 font-mono">
-                      {selectedClash.code}
+                      {selectedApproved.code}
+                    </span>
+                    <span className="px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 font-bold text-[11px] border border-rose-200">
+                      {selectedApproved.statusLabel}
                     </span>
                   </div>
                   <p className="text-xs text-slate-500 mt-0.5">
-                    محیط تعاملی عارضه‌یابی فضایی المان‌های BIM • ناوبری سه‌بعدی، اندازه‌گیری فاصله و ثبت دستورات اصلاحی
+                    نمایشگر مرجع ۴ تداخل تاییدشده سقف راهرو البی طبقه همکف • بر اساس سند «توضیحات تداخلات»
                   </p>
                 </div>
               </div>
 
               <button
-                onClick={() => handleOpenDetailModal(selectedClash)}
-                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors cursor-pointer"
+                onClick={() => handleOpenApprovedDetail(selectedApproved)}
+                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors cursor-pointer shrink-0"
+                type="button"
               >
                 <span className="material-symbols-outlined text-base">description</span>
                 <span>مشاهده شناسنامه کامل تعارض</span>
               </button>
             </div>
 
-            {/* 3D Viewport & Side Panel */}
+            {/* Viewport & Side Panel */}
             <div className="grid grid-cols-1 lg:grid-cols-12 min-h-[560px]">
               {/* Viewport Canvas (9 Cols) */}
-              <div className="lg:col-span-9 relative bg-slate-950 overflow-hidden flex flex-col justify-between border-b lg:border-b-0 lg:border-l border-slate-200">
-                <img
-                  alt="3D Clash Model Viewport"
-                  className="absolute inset-0 w-full h-full object-cover opacity-85 select-none pointer-events-none"
-                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuDeMVFlij6ktVChjWvlbJq0Rg6jqAJijAAEgJuMat253j9qA90C1PPQ8BlHu8NYIj2mJ3Cg3osNtiOQ6Wd6q9tuw3yGfsRHqyOp5mH_Eqma5hI6a14sGOjQ8UfXSzi-G3dbiWbD7ir8kK3fBH-AhqG9hzRsNpSWF57h84A7de3c5jVW5mIOZ5pOUgexUeeC2J4rxq-IH1EfgjrefDM0V7fJK4nn6r6hU_cJWsXQGjA0MtdDUSazq8Qc"
-                />
-
-                {/* Floating Camera Tools */}
-                <div className="absolute left-4 top-4 z-20 flex flex-col gap-1.5 bg-slate-900/85 backdrop-blur p-1.5 rounded-xl border border-slate-700/60 shadow-lg text-slate-300">
+              <div className="lg:col-span-9 relative bg-slate-950 overflow-hidden flex flex-col border-b lg:border-b-0 lg:border-l border-slate-200">
+                {/* Working image controls */}
+                <div className="absolute left-4 top-1/2 -translate-y-1/2 z-20 flex flex-col items-center gap-1.5 bg-slate-900/90 backdrop-blur p-1.5 rounded-xl border border-slate-700/60 shadow-lg text-slate-300">
                   <button
-                    onClick={() => onTriggerToast('چرخش مداری (Orbit)', 'ابزار چرخش ۳D فعال است.', 'info')}
-                    className="p-2 rounded-lg bg-[#00716B] text-white hover:bg-[#005652] transition-colors"
-                    title="چرخش مداری"
+                    onClick={() => setImageZoom((z) => Math.min(2, Number((z + 0.25).toFixed(2))))}
+                    className="p-2 rounded-lg hover:bg-slate-800 text-slate-200 transition-colors cursor-pointer"
+                    title="بزرگ‌نمایی تصویر"
+                    aria-label="بزرگ‌نمایی تصویر"
+                    type="button"
                   >
-                    <span className="material-symbols-outlined text-lg">3d_rotation</span>
+                    <span className="material-symbols-outlined text-lg">zoom_in</span>
                   </button>
                   <button
-                    onClick={() => onTriggerToast('جابجایی صحنه (Pan)', 'ابزار جابجایی صفحه فعال شد.', 'info')}
-                    className="p-2 rounded-lg hover:bg-slate-800 text-slate-200 transition-colors"
-                    title="جابجایی صفحه"
+                    onClick={() => setImageZoom((z) => Math.max(0.75, Number((z - 0.25).toFixed(2))))}
+                    className="p-2 rounded-lg hover:bg-slate-800 text-slate-200 transition-colors cursor-pointer"
+                    title="کوچک‌نمایی تصویر"
+                    aria-label="کوچک‌نمایی تصویر"
+                    type="button"
                   >
-                    <span className="material-symbols-outlined text-lg">pan_tool</span>
+                    <span className="material-symbols-outlined text-lg">zoom_out</span>
                   </button>
                   <button
-                    onClick={() => onTriggerToast('برش مقطعی (Section Box)', 'جعبه برش سه‌بعدی فعال شد.', 'info')}
-                    className="p-2 rounded-lg hover:bg-slate-800 text-slate-200 transition-colors"
-                    title="برش مقطعی"
+                    onClick={() => setImageZoom(1)}
+                    className="p-2 rounded-lg hover:bg-slate-800 text-slate-200 transition-colors cursor-pointer"
+                    title="بازنشانی بزرگ‌نمایی"
+                    aria-label="بازنشانی بزرگ‌نمایی"
+                    type="button"
                   >
-                    <span className="material-symbols-outlined text-lg">content_cut</span>
-                  </button>
-                  <button
-                    onClick={() => onTriggerToast('نمایش Wireframe', 'المان‌های پوششی به حالت نیمه‌شفاف تغییر یافتند.', 'info')}
-                    className="p-2 rounded-lg hover:bg-slate-800 text-slate-200 transition-colors"
-                    title="اشباح سازه"
-                  >
-                    <span className="material-symbols-outlined text-lg">opacity</span>
+                    <span className="material-symbols-outlined text-lg">restart_alt</span>
                   </button>
                   <div className="w-full h-px bg-slate-700 my-0.5"></div>
-                  <button
-                    onClick={() => onTriggerToast('فوکوس روی نقطه تداخل', `دوربین روی ${selectedClash.code} متمرکز شد.`, 'info')}
+                  <a
+                    href={selectedApproved.image}
+                    target="_blank"
+                    rel="noreferrer"
                     className="p-2 rounded-lg hover:bg-slate-800 text-slate-200 transition-colors"
-                    title="بزرگنمایی روی نقطه تداخل"
+                    title="نمایش تصویر در اندازه کامل"
+                    aria-label="نمایش تصویر در اندازه کامل"
                   >
-                    <span className="material-symbols-outlined text-lg">center_focus_strong</span>
-                  </button>
+                    <span className="material-symbols-outlined text-lg">open_in_new</span>
+                  </a>
+                  <span className="text-[9px] font-mono text-slate-400 pb-0.5" dir="ltr">
+                    {Math.round(imageZoom * 100)}%
+                  </span>
                 </div>
 
-                {/* Floating Top HUD Card */}
-                <div className="relative z-10 m-4 mr-4 ml-16 bg-slate-900/85 backdrop-blur p-3.5 rounded-xl border border-slate-700 text-white shadow-xl flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-                  <div className="flex flex-col gap-1.5">
-                    <div className="flex flex-wrap items-center gap-2">
+                {/* Floating Top HUD: real fields only */}
+                <div className="relative z-10 m-4 ml-16 bg-slate-900/90 backdrop-blur p-3.5 rounded-xl border border-slate-700 text-white shadow-xl flex flex-col gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="px-2 py-0.5 rounded text-[11px] font-bold flex items-center gap-1 bg-rose-500/20 text-rose-300 border border-rose-500/40">
+                      <span className="w-1.5 h-1.5 rounded-full bg-rose-400"></span>
+                      وضعیت تداخل: {selectedApproved.statusLabel}
+                    </span>
+                    <span className="text-xs text-slate-100 font-bold">{selectedApproved.title}</span>
+                    <span className="font-mono text-[11px] text-[#80d5ce] bg-slate-800 px-2 py-0.5 rounded border border-slate-700">
+                      {selectedApproved.code}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-300">
+                    <span className="text-slate-400">عناصر درگیر تداخل:</span>
+                    {selectedApproved.elements.map((element, index) => (
                       <span
-                        className={`px-2 py-0.5 rounded text-[11px] font-bold flex items-center gap-1 ${
-                          selectedClash.severity === 'critical'
-                            ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40'
-                            : selectedClash.severity === 'medium'
-                            ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
-                            : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
-                        }`}
+                        key={element}
+                        className="inline-flex items-center gap-1.5 bg-slate-800/90 border border-slate-700 rounded-lg px-2 py-1 text-slate-100 font-bold"
                       >
-                        <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-ping"></span>
-                        {selectedClash.type} ({selectedClash.severityLabel})
+                        <span
+                          className={`w-2 h-2 rounded-full ${index === 0 ? 'bg-rose-400' : 'bg-emerald-400'}`}
+                        ></span>
+                        {element}
                       </span>
-                      <span className="text-xs text-slate-200 font-bold">{selectedClash.title}</span>
-                      <span className="font-mono text-[11px] text-[#80d5ce] bg-slate-800 px-2 py-0.5 rounded border border-slate-700">
-                        {selectedClash.code}
-                      </span>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-300">
-                      <span className="flex items-center gap-1.5">
-                        <span className="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
-                        المان ۱: <strong className="text-white font-mono">{selectedClash.element1}</strong> (ID: {selectedClash.element1Id})
-                      </span>
-                      <span className="text-slate-500">|</span>
-                      <span className="flex items-center gap-1.5">
-                        <span className="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-                        المان ۲: <strong className="text-white font-mono">{selectedClash.element2}</strong> (ID: {selectedClash.element2Id})
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2 shrink-0">
-                    <div className="bg-slate-800/90 px-3 py-1.5 rounded-lg border border-slate-700 text-right flex flex-col gap-0.5">
-                      <span className="text-[10px] text-slate-400">تداخل حجمی</span>
-                      <span className="text-xs font-bold text-rose-400 font-mono" dir="ltr">
-                        {selectedClash.penetration}
-                      </span>
-                    </div>
-                    <div className="bg-slate-800/90 px-3 py-1.5 rounded-lg border border-slate-700 text-right flex flex-col gap-0.5 font-mono text-[10px] text-slate-300" dir="ltr">
-                      <span className="text-[9px] text-[#80d5ce] font-sans text-right">مختصات برخورد:</span>
-                      <span>{selectedClash.coordinates}</span>
-                    </div>
+                    ))}
+                    <span className="inline-flex items-center gap-1 bg-slate-800/90 border border-slate-700 rounded-lg px-2 py-1 text-slate-200">
+                      <span className="material-symbols-outlined text-sm text-[#80d5ce]">location_on</span>
+                      {selectedApproved.location}
+                    </span>
                   </div>
                 </div>
 
-                {/* Floating Bottom HUD: Coordinator Note */}
+                {/* Reference clash image (extracted from PDF) */}
+                <div className="relative z-10 flex-1 h-[420px] overflow-auto bg-slate-950 flex items-start justify-center p-4 pl-16">
+                  <img
+                    key={selectedApproved.id}
+                    src={selectedApproved.image}
+                    alt={`تصویر مرجع تداخل ${selectedApproved.code} — ${selectedApproved.title}`}
+                    className="max-h-full max-w-full w-auto h-auto object-contain rounded-xl border border-slate-700/60 shadow-2xl bg-slate-900 select-none"
+                    style={{ zoom: imageZoom }}
+                  />
+                </div>
+
+                {/* Floating Bottom HUD: real description + disclaimer */}
                 <div className="relative z-10 m-4 bg-slate-900/90 backdrop-blur p-4 rounded-xl border border-slate-700 text-white shadow-2xl flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
                   <div className="flex items-start gap-2.5 flex-1">
-                    <span className="material-symbols-outlined text-[#80d5ce] text-xl shrink-0 mt-0.5">lightbulb</span>
-                    <div className="flex flex-col gap-0.5">
-                      <span className="text-xs font-bold text-[#80d5ce]">توصیه فنی هماهنگ‌کننده BIM (BIM Coordinator Note):</span>
-                      <p className="text-xs text-slate-200 leading-relaxed text-justify">{selectedClash.coordinatorNote}</p>
+                    <span className="material-symbols-outlined text-[#80d5ce] text-xl shrink-0 mt-0.5">info</span>
+                    <div className="flex flex-col gap-1">
+                      <span className="text-xs font-bold text-[#80d5ce]">شرح تداخل:</span>
+                      <p className="text-xs text-slate-100 leading-relaxed text-justify">
+                        {selectedApproved.description}
+                      </p>
+                      <p className="text-[11px] text-slate-400 leading-relaxed">
+                        ملاحظه: {selectedApproved.note}
+                      </p>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 shrink-0 self-end lg:self-center">
+                  <div className="flex items-center gap-2 shrink-0 self-end lg:self-center flex-wrap">
                     <button
-                      onClick={() => handleOpenDetailModal(selectedClash)}
+                      onClick={() => handleOpenApprovedDetail(selectedApproved)}
                       className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-slate-200 transition-colors flex items-center gap-1.5 cursor-pointer"
+                      type="button"
                     >
-                      <span className="material-symbols-outlined text-base">info</span>
+                      <span className="material-symbols-outlined text-base">description</span>
                       <span>شناسنامه فنی</span>
                     </button>
-                    <button
-                      onClick={() =>
-                        onTriggerToast('تأیید رفع تداخل ثبت شد', `وضعیت ${selectedClash.code} به «حل‌شده» تغییر یافت.`, 'success')
-                      }
-                      className="px-3.5 py-1.5 rounded-lg bg-[#00716B] hover:bg-[#005652] text-white text-xs font-bold transition-colors shadow-xs flex items-center gap-1.5 cursor-pointer"
+                    <a
+                      href={selectedApproved.image}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="px-3.5 py-1.5 rounded-lg bg-[#00716B] hover:bg-[#005652] text-white text-xs font-bold transition-colors shadow-xs flex items-center gap-1.5"
                     >
-                      <span className="material-symbols-outlined text-base">done_all</span>
-                      <span>تأیید رفع تداخل</span>
-                    </button>
+                      <span className="material-symbols-outlined text-base">open_in_new</span>
+                      <span>تصویر در اندازه کامل</span>
+                    </a>
                   </div>
                 </div>
               </div>
 
-              {/* Side Clash List Drawer (3 Cols) */}
+              {/* Side Clash List Drawer (3 Cols) — 4 approved clashes */}
               <div className="lg:col-span-3 bg-slate-50/50 flex flex-col justify-between">
-                <div className="p-3.5 border-b border-slate-200 bg-white flex items-center justify-between">
+                <div className="p-3.5 border-b border-slate-200 bg-white flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5 text-xs font-bold text-slate-800">
                     <span className="material-symbols-outlined text-base text-[#00716B]">format_list_bulleted</span>
-                    <span>فهرست تعارضات دیسیپلین‌ها</span>
+                    <span>تداخلات تاییدشده</span>
                   </div>
-                  <button
-                    onClick={() => setActiveSubTab('clash-register')}
-                    className="text-[11px] text-[#00716B] font-bold hover:underline"
-                  >
-                    نمایش کامل ({CLASHES.length})
-                  </button>
+                  <span className="px-2 py-0.5 rounded-lg bg-[#00716B]/10 text-[#00716B] text-[11px] font-bold border border-[#00716B]/20">
+                    {faDigits(KISH_APPROVED_CLASHES.length)} مورد
+                  </span>
                 </div>
 
-                {/* Scrollable list */}
-                <div className="flex-1 p-2.5 flex flex-col gap-2 overflow-y-auto max-h-[460px]">
-                  {CLASHES.slice(0, 8).map((clash) => {
-                    const isSelected = clash.id === selectedClash.id;
+                {/* Scrollable list of the 4 real clashes */}
+                <div className="flex-1 p-2.5 flex flex-col gap-2 overflow-y-auto max-h-[520px]">
+                  {KISH_APPROVED_CLASHES.map((clash) => {
+                    const isSelected = clash.id === selectedApproved.id;
                     return (
-                      <div
+                      <button
                         key={clash.id}
-                        onClick={() => setSelectedClash(clash)}
-                        className={`p-3 rounded-xl transition-all cursor-pointer flex flex-col gap-1.5 ${
+                        type="button"
+                        onClick={() => {
+                          setSelectedApprovedId(clash.id);
+                          setImageZoom(1);
+                        }}
+                        className={`text-right p-3 rounded-xl transition-all cursor-pointer flex flex-col gap-1.5 ${
                           isSelected
                             ? 'bg-white border-2 border-[#00716B] shadow-2xs'
                             : 'bg-white border border-slate-200 hover:border-[#00716B]/60 hover:bg-slate-50'
                         }`}
+                        aria-pressed={isSelected}
                       >
-                        <div className="flex items-center justify-between">
-                          <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${isSelected ? 'bg-[#00716B] text-white' : 'text-slate-500 font-mono'}`}>
-                            {isSelected ? 'انتخاب‌شده در نما' : `${clash.discipline1} vs ${clash.discipline2}`}
-                          </span>
+                        <div className="flex items-center justify-between gap-2">
                           <span
-                            className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded ${
-                              clash.severity === 'critical'
-                                ? 'text-rose-600 bg-rose-50 border border-rose-200'
-                                : clash.severity === 'medium'
-                                ? 'text-amber-700 bg-amber-50 border border-amber-200'
-                                : 'text-emerald-700 bg-emerald-50 border border-emerald-200'
+                            className={`text-[10px] font-bold px-1.5 py-0.5 rounded font-mono ${
+                              isSelected ? 'bg-[#00716B] text-white' : 'bg-slate-100 text-slate-600'
                             }`}
                           >
-                            {clash.severityLabel}
+                            {clash.code}
+                          </span>
+                          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded text-rose-600 bg-rose-50 border border-rose-200">
+                            {clash.statusLabel}
                           </span>
                         </div>
-
-                        <div className="font-bold text-slate-800 text-xs mt-0.5 leading-snug">
-                          {clash.title}
+                        <div className="font-bold text-slate-800 text-xs leading-snug">{clash.title}</div>
+                        <div className="text-[11px] text-slate-500 pt-1 border-t border-slate-100 leading-snug">
+                          {clash.location}
                         </div>
-
-                        <div className="flex items-center justify-between text-[11px] text-slate-500 pt-1 border-t border-slate-100">
-                          <span>{clash.location}</span>
-                          <span className="font-mono font-semibold text-[#00716B]">{clash.code}</span>
-                        </div>
-                      </div>
+                      </button>
                     );
                   })}
                 </div>
 
-                <div className="p-3 bg-white border-t border-slate-200 flex items-center justify-between text-xs">
-                  <span className="text-slate-500 text-[11px] flex items-center gap-1">
-                    <span className="material-symbols-outlined text-sm text-[#00716B]">verified_user</span>
-                    <span>همگام با Navisworks</span>
+                <div className="p-3 bg-white border-t border-slate-200 flex items-center justify-between gap-2 text-xs">
+                  <span className="text-slate-500 text-[11px] flex items-center gap-1 min-w-0">
+                    <span className="material-symbols-outlined text-sm text-[#00716B] shrink-0">verified</span>
+                    <span className="truncate">سند مرجع: توضیحات تداخلات</span>
                   </span>
                   <button
                     onClick={() => setActiveSubTab('clash-register')}
-                    className="px-2.5 py-1.5 rounded-lg bg-[#00716B] text-white text-xs font-bold transition-colors flex items-center gap-1 cursor-pointer"
+                    className="px-2.5 py-1.5 rounded-lg bg-[#00716B] text-white text-xs font-bold transition-colors flex items-center gap-1 cursor-pointer shrink-0"
+                    type="button"
                   >
-                    <span>مشاهده جدول کلش‌ها</span>
+                    <span>جدول کلش‌ها</span>
                     <span className="material-symbols-outlined text-sm">arrow_back</span>
                   </button>
                 </div>
@@ -1225,6 +1240,11 @@ export const ClashDetectionView: React.FC<ClashDetectionViewProps> = ({ onTrigge
         clash={modalClash}
         onViewIn3D={handleViewIn3D}
         onTriggerToast={onTriggerToast}
+      />
+      <ApprovedClashDetailModal
+        isOpen={isApprovedDetailOpen}
+        onClose={() => setIsApprovedDetailOpen(false)}
+        clash={approvedModalClash}
       />
     </div>
   );
