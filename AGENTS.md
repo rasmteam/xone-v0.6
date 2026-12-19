@@ -2,6 +2,19 @@
 
 You are in **`/Users/farazyavari/Xone-V0.6-design-lab`**, a git worktree on branch **`design-lab`** of the Xone V0.6 repo. This is the **lab-only testing environment** for UI/UX redesign experiments. The baseline prototype lives at `/Users/farazyavari/Xone-V0.6` on branch `main` and must stay clean of lab-only styling unless the user approves porting a direction.
 
+## Current repo / published state (important for a new session)
+- **You are in the current workspace for UI/design work:** `/Users/farazyavari/Xone-V0.6-design-lab` (branch `design-lab`). It contains all latest changes (audit/redesign, real Kish timing + milestones + approved-MPP progress, real PMO CDE folders/docs, image PDF previews, 4 real approved clashes in BIM 3D viewer, full-width Gantt with the Construction BIM/clash column removed).
+- **Published repo:** `https://github.com/rasmteam/xone-v0.6` — branch `main` mirrors this worktree (latest code commit `32ffe04`), branch `gh-pages` holds the deployed build. **Live preview:** `https://rasmteam.github.io/xone-v0.6/`.
+- The local `/Users/farazyavari/Xone-V0.6` checkout is the older baseline branch `main` and is **stale/not synced** — do not edit it for current UI work. Use the lab folder above.
+- `assets/` is untracked local source material (not in git); `public/previews/` and `public/clashes/` are committed generated images needed by the site.
+
+## UI design quick map (where to work)
+- Dashboards (already redesigned with `.xn-*` system): `src/views/DashboardView.tsx` (Design Manager), `src/views/ConstructionDashboardView.tsx` (Construction Manager, now full-width Gantt with no BIM/clash column).
+- Redesign design system / tokens: `src/lab/redesign.css`; theme palettes & generated overrides: `src/lab/LabToolbar.tsx` + `scripts/gen-lab-css.py` → `python3 scripts/gen-lab-css.py` → `src/lab/lab.css`.
+- Other pages still on legacy Tailwind layout but themed via lab CSS: Login (`src/views/LoginView.tsx`), Role Selection (`RoleSelectionView.tsx`), Portfolio (`PortfolioView.tsx`), CDE (`CdeFilesView.tsx`), BIM/Clash (`ClashDetectionView.tsx` + `src/modals/ApprovedClashDetailModal.tsx`), Approvals (`ApprovalsView.tsx`), Permissions (`PermissionsView.tsx`), shared shell (`Header.tsx`, `Sidebar.tsx`, modals `src/modals/*`, `Toast.tsx`).
+- Real-data modules to keep intact: `src/data/kishSchedule.ts`, `kishDocuments.ts`, `kishClashes.ts`; generated previews in `public/previews/` + `public/clashes/` (scripts in `scripts/`).
+- Build/verify UI changes: `npm run lint` + `npm run build`; dev server `npm run dev` → http://localhost:3001. Design Lab panel (bottom-left) switches theme/corners/shadow; default Baran Warm. Keep Markazi Text + Baran green locks.
+
 ## Run & verify
 ```bash
 cd ~/Xone-V0.6-design-lab
