@@ -12,13 +12,6 @@ interface ConstructionDashboardViewProps {
   onNavigateToCdeFolder?: (folderId?: string) => void;
 }
 
-const histColumns = [
-  { value: '۴۵', week: 'W41', height: 72, mix: 26, current: false },
-  { value: '۳۲', week: 'W42', height: 50, mix: 42, current: false },
-  { value: '۲۱', week: 'W43', height: 32, mix: 66, current: false },
-  { value: '۱۲', week: 'W44', height: 18, mix: 100, current: true },
-];
-
 const siteFiles = [
   { ext: 'TIF', cls: 'is-rvt', name: 'Drone_Survey_W44_Orthophoto.tif', time: '۲ ساعت پیش' },
   { ext: 'PDF', cls: 'is-pdf', name: 'QC_Concrete_Test_28D_Floor21.pdf', time: '۵ ساعت پیش' },
@@ -27,7 +20,6 @@ const siteFiles = [
 
 export const ConstructionDashboardView: React.FC<ConstructionDashboardViewProps> = ({
   currentProject,
-  onNavigate,
   onTriggerToast,
   onNavigateToCdeFolder
 }) => {
@@ -179,8 +171,8 @@ export const ConstructionDashboardView: React.FC<ConstructionDashboardViewProps>
         </article>
       </section>
 
-      {/* SECTION 2: WBS & S-CURVE + BIM CLASH */}
-      <section className="xn-row-2 xn-row-2--8-4">
+      {/* SECTION 2: DESIGN SCHEDULE & CONTRACT PHASES (full width) */}
+      <section>
         {/* Design Schedule & Contract Phases (real Baran Kish schedule) */}
         <div className="xn-panel">
           <div className="xn-panel-head">
@@ -213,72 +205,6 @@ export const ConstructionDashboardView: React.FC<ConstructionDashboardViewProps>
           </div>
         </div>
 
-        {/* BIM & Clash Coordination */}
-        <div className="xn-panel">
-          <div className="xn-panel-head">
-            <div className="xn-panel-title-wrap">
-              <div className="xn-panel-icon is-soft"><span className="material-symbols-outlined">hub</span></div>
-              <div>
-                <h2 className="xn-panel-title">هماهنگی و کلش‌گیری (BIM)</h2>
-                <p className="xn-panel-sub">بررسی تداخل دیسیپلین‌های کارگاه</p>
-              </div>
-            </div>
-            <span className="xn-tag xn-tag-danger">۳ کلش بحرانی</span>
-          </div>
-          <div className="xn-panel-body">
-            <div className="xn-stat-grid">
-              <div className="xn-stat-tile is-danger">
-                <span className="xn-stat-label">تعارضات باز کارگاهی</span>
-                <span className="xn-stat-value">۱۲ مورد</span>
-                <span className="xn-stat-sub">۳ بحرانی • ۹ متوسط</span>
-              </div>
-              <div className="xn-stat-tile">
-                <span className="xn-stat-label">رفع شده در کارگاه</span>
-                <span className="xn-stat-value">۴۸ مورد</span>
-                <span className="xn-stat-sub is-success">۸۰٪ موفقیت رفع</span>
-              </div>
-            </div>
-
-            <div className="xn-hist-box">
-              <div className="xn-hist-head">
-                <span>روند کاهش تعارضات (۴ هفته اخیر)</span>
-                <span className="is-positive">نزولی (-۷۳٪)</span>
-              </div>
-              <div className="xn-hist-chart">
-                {histColumns.map((col) => (
-                  <div key={col.week} className={`xn-hist-col${col.current ? ' is-current' : ''}`}>
-                    <span className="xn-hist-val">{col.value}</span>
-                    <div
-                      className="xn-hist-bar"
-                      style={{
-                        height: col.height,
-                        background: col.current
-                          ? 'var(--lab-brand)'
-                          : `color-mix(in oklab, var(--lab-brand) ${col.mix}%, var(--xn-card))`,
-                      }}
-                    />
-                    <span className="xn-hist-week">{col.week}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="xn-callout">
-              <span className="xn-callout-icon"><span className="material-symbols-outlined">report_problem</span></span>
-              <div>
-                <div className="xn-callout-title">تداخل کانال تهویه طبقه ۱۸ با تیر سازه‌ای B4</div>
-                <div className="xn-callout-text">ارجاع شده به دفتر فنی مشاور جهت بازبینی روتینگ</div>
-              </div>
-            </div>
-          </div>
-          <div className="xn-panel-foot">
-            <button onClick={() => onNavigate('bim')} className="xn-link" type="button">
-              مشاهده ماتریس تداخلات BIM و مدل سه‌بعدی
-              <span className="material-symbols-outlined">open_in_new</span>
-            </button>
-            <span className="xn-mono xn-ltr" style={{ fontSize: 12 }}>Rev. 14.2</span>
-          </div>
-        </div>
       </section>
 
       {/* SECTION 3: MILESTONES (real Baran Kish milestones) */}

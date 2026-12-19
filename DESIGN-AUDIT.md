@@ -149,3 +149,10 @@ Source: user-attached `~/Downloads/توضیحات تداخلات.pdf` (4 slides,
 - New `src/modals/ApprovedClashDetailModal.tsx` (opened from viewer's «مشاهده شناسنامه کامل تعارض» / «شناسنامه فنی») shows real fields + image + note only.
 - Legacy clash register/heatmap/KPIs and `CLASHES` mock registry left untouched; legacy `ClashDetailModal` remains for the mock register and its 3D button now just opens the approved viewer with an explanatory toast.
 - Verified with Playwright: 4 side items, CL-002→CL-003→CL-004→CL-014 swap images (all loaded, 0 failed `/clashes/` requests), zoom control changes zoom (reset works), approved modal shows CL-014 real fields and no fake penetration label; `npm run lint` + `npm run build` pass; dashboards remain 0 axe violations.
+
+## 9. Construction homepage cleanup — full-width Gantt (iteration 6)
+
+- Removed the **BIM & Clash Coordination column** (stat tiles, 4-week clash-reduction histogram, critical-conflict callout, footer link) from `ConstructionDashboardView.tsx`.
+- The **Design Schedule & Contract Phases Gantt** now spans the full content width (section wrapper no longer uses 8/4 grid), so work-package labels/meta and bars have much more room; `histColumns` and unused `onNavigate` were removed from the component (prop kept in interface for App compatibility).
+- Clash information remains available on the BIM page (with the 4 real approved clashes in the 3D viewer); the Design Manager dashboard's clash coordination chart is unchanged.
+- Verified: `npm run lint` + `npm run build` pass; full-page screenshot at 1440px shows the full-width Gantt with all 10 rows legible and no overflow.

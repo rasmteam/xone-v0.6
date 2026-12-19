@@ -35,7 +35,7 @@ Demo flow: login submit (any values) → role selection (`ورود به پیشخ
 - `crisp` — brighter Baran green + mint tints + terracotta.
 
 ## What has been redesigned (iteration 1)
-- `src/views/DashboardView.tsx` and `src/views/ConstructionDashboardView.tsx` were rewritten on the lab branch using `.xn-*` semantic classes: hero strips with project context, unified 5-card KPI rows, approvals table/tabs, clash chart, S-curve + phases, BIM/clash panel, milestone steppers, 3 support cards. All original interactions/props/toast triggers are preserved.
+- `src/views/DashboardView.tsx` and `src/views/ConstructionDashboardView.tsx` were rewritten on the lab branch using `.xn-*` semantic classes: hero strips with project context, unified 5-card KPI rows, approvals table/tabs, clash chart (Design dashboard only), full-width schedule Gantt on Construction dashboard, milestone strips, 3 support cards. The BIM/clash panel was removed from the Construction Manager homepage to give the Gantt full width. All original interactions/props/toast triggers are preserved.
 - `src/components/Toast.tsx` — fixed pile-up bug: per-toast 3.6s timers, capped to 2 visible, compact `.xn-toast*` styling above the lab pill.
 - `src/views/LoginView.tsx` & `src/views/RoleSelectionView.tsx` — removed failed `lh3.googleusercontent.com` images; replaced with CSS banner pattern/watermark and inline brand lockup.
 - `src/App.tsx` — presentation bar (`نسخه آزمایشی CDE`) now minimized by default, expanded-state contrast improved.
@@ -51,7 +51,7 @@ Demo flow: login submit (any values) → role selection (`ورود به پیشخ
 - **Parsing `.mpp` (approved source):** installed `openjdk` via Homebrew (`/opt/homebrew/opt/openjdk/libexec/openjdk.jdk/Contents/Home`) and Python package `mpxj` + `JPype1`. Latest `mpxj` Java classes are under `org.mpxj.*` (not `net.sf.mpxj.*`). Use a venv, set `JAVA_HOME`, start JPype with jars from `mpxj.mpxj_dir`, then `jpype.JClass('org.mpxj.reader.UniversalProjectReader')().read(path)`; iterate `project.getTasks()` (`getID`, `getName`, `getWBS`, `getOutlineLevel`, `getStart`, `getFinish`, `getDuration`, `getPercentageComplete`, `getSummary`, `getMilestone`).
 - Where the real timing data is used:
   - `DashboardView`: KPI 2 (program duration/weights) + milestones panel (`ScheduleMilestones`).
-  - `ConstructionDashboardView`: hero chips, KPI 2 (Phase 2 contract), `ScheduleGantt` panel (phases + main work packages), milestones panel (`ScheduleMilestones`).
+  - `ConstructionDashboardView`: hero chips, KPI 2 (Phase 2 contract), full-width `ScheduleGantt` panel (phases + main work packages), milestones panel (`ScheduleMilestones`). The old BIM/clash column (stat tiles, histogram, callout) was removed from this homepage; clash data lives on the BIM page.
 - **All other Kish figures remain prototype mock content** (financial progress, clashes/BIM, approvals, IPC, MoM, CDE documents, daily report buttons, etc.). Do not replace them until the user provides the real data for each area. User rule: **only use files the user explicitly attaches; do not pull data from Downloads/other folders on your own.**
 - **Real CDE documents & folder branch imported in the lab** from the user-approved assets folders (`نامه‌ نگاری‌ها`, `صورت جلسات اخیر`, `برنامه زمان بندی طراحی پروژه`, `مایلستون‌های پروژه`) — data in `src/data/kishDocuments.ts`:
   - `KISH_PMO_FOLDER` is prepended to `CDE_FOLDERS`; `KISH_REAL_DOCUMENTS` (15 files) prepended to `CDE_DOCUMENTS` in `src/data/mockData.ts`.
