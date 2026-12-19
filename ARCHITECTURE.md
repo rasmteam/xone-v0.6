@@ -305,11 +305,11 @@ All overlays use `useDissolve` for enter/exit animation, `data-lenis-prevent` wh
 npm run dev            → Vite dev server (port 3002)
 npm run lint           → tsc --noEmit
 npm run build          → dist/ with base "/"
-npm run build:pages    → dist/ with base "/xone-v0.5/"
+npm run build:pages    → dist/ with base "/xone-v0.6/"
 npm run deploy         → build:pages + gh-pages -d dist -t
 ```
 
-`vite.config.ts` computes `base` from `VITE_BASE_PATH`, so GitHub Pages assets resolve under the repository subpath. Images in `mockData` use `import.meta.env.BASE_URL` for the same reason. Deployment target: `rasmteam/xone-v0.5` → `https://rasmteam.github.io/xone-v0.5/`.
+`vite.config.ts` computes `base` from `VITE_BASE_PATH`, so GitHub Pages assets resolve under the repository subpath. Images in `mockData` use `import.meta.env.BASE_URL` for the same reason. Deployment target: `rasmteam/xone-v0.6` → `https://rasmteam.github.io/xone-v0.6/`.
 
 ---
 
@@ -489,7 +489,7 @@ Speaker-notes hint for AI generators: keep each slide to one claim + one screens
 
 **Screens to capture (1280×800, RTL):** login, role gate, portfolio grid, design dashboard (top & bottom halves), document dossier (details tab + diff tab), CDE folder tree + document table, upload wizard step 1 & 2, clash heatmap, clash register (pre-filtered), approvals cartable, construction dashboard (S-Curve section), IPC Excel modal (BOQ sheet), permissions matrix.
 
-**Brand tokens:** primary `#005652`, container/action `#00716B`, secondary `#296862`, terracotta accent `#965335`, error `#BA1A1A`, light surface `#f7f9fb`, page `#E3E8EF`; fonts **Markazi Text** (headings/numerals) and **Vazirmatn** (body); Material Symbols icon set. Live site for reference: `https://rasmteam.github.io/xone-v0.5/`.
+**Brand tokens:** primary `#005652`, container/action `#00716B`, secondary `#296862`, terracotta accent `#965335`, error `#BA1A1A`, light surface `#f7f9fb`, page `#E3E8EF`; fonts **Markazi Text** (headings/numerals) and **Vazirmatn** (body); Material Symbols icon set. Live site for reference: `https://rasmteam.github.io/xone-v0.6/`.
 
 **Logos:** Baran Group logo and badge are currently hot-linked from Google's `aida` image CDN (URLs in `RoleSelectionView`, `Header`, `LoginView`) — re-host locally before print use.
 

@@ -1,4 +1,4 @@
-# Xone v0.5 – CDE Platform
+# Xone v0.6 – CDE Platform
 
 A prototype **Construction Document Engineering (CDE)** platform built with React, Vite, Tailwind CSS, and TypeScript. Designed to support multiple organizational roles (Design Manager & Construction Manager) and compliant with ISO 19650 data‑management standards.
 
@@ -10,10 +10,10 @@ A prototype **Construction Document Engineering (CDE)** platform built with Reac
 # 1. Install dependencies
 npm install
 
-# 2. Run the development server (http://localhost:3002)
+# 2. Run the development server (http://localhost:3001)
 npm run dev
 
-# 3. Open your browser at the URL shown (default port 3002)
+# 3. Open your browser at the URL shown (default port 3001)
 ```
 
 ---
@@ -24,7 +24,7 @@ npm run dev
 |--------|-------------|
 | `npm run dev` | Start Vite dev server on port 3002 (host 0.0.0.0) |
 | `npm run build` | Build production bundle (`vite build`) |
-| `npm run build:pages` | Build with `VITE_BASE_PATH=/xone-v0.5/` for GitHub Pages |
+| `npm run build:pages` | Build with `VITE_BASE_PATH=/xone-v0.6/` for GitHub Pages |
 | `npm run deploy` | Run `build:pages` then deploy `dist` to GitHub Pages |
 | `npm run preview` | Run `vite preview` to preview the production build |
 | `npm run lint` | Run `tsc --noEmit` for type‑checking |
@@ -74,7 +74,7 @@ src/
 
 ## 📦 Deployment
 
-The project is configured for GitHub Pages under the repository **rasmteam/xone-v0.5**.
+The project is configured for GitHub Pages under the repository **rasmteam/xone-v0.6**.
 
 ```bash
 # Deploy to GitHub Pages (official repo)
@@ -83,7 +83,7 @@ npm run deploy
 
 The public site will be available at:
 
-> **https://rasmteam.github.io/xone-v0.5/**
+> **https://rasmteam.github.io/xone-v0.6/**
 
 ---
 
